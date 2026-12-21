@@ -1,5 +1,9 @@
 # SoundGuard Zero & AegisNet — Real-World Zero-Shot Acoustic Fault + Cyber-Physical Intrusion Forensics
 
+> **Live Free HTTPS Demo (Works on Mobile & Desktop Mic):**
+> - **SoundGuard Zero App:** https://swaroop-k-s.github.io/DL-Project/
+> - **AegisNet Forensics Studio:** https://swaroop-k-s.github.io/DL-Project/studio.html
+
 > **Engineering Capstone Project** uniting **Deep Learning** (Uploaded Modules 3 & 4 `24BECSE605` / `24BEAML503` + Predicted Modules 1, 2 & 5 based on Goodfellow–Bengio–Courville *Deep Learning*) with **Ethical Hacking Module 4 (Deliverables / CO4)**.
 
 ---
