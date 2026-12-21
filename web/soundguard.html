@@ -737,7 +737,7 @@ function drawSpectrogram() {
   if (!lastResult) return;
   const R = lastResult, cv = document.getElementById("cv-spec"), ctx = cv.getContext("2d"), C = getC();
   ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = C.bg; ctx.fillRect(0, 0, cv.width, cv.height);
-  const padL = 48, padR = 12, padT = 10, padB = 24, W = cv.width - padL - padR, H = cv.height - padT - padB;
+  const padL = 48, padR = 24, padT = 10, padB = 24, W = cv.width - padL - padR, H = cv.height - padT - padB;
   const sub = document.getElementById("layer-sub"), cb = document.getElementById("colorbar");
 
   if (state.layer === "gabor") {
@@ -1037,7 +1037,7 @@ specCv.addEventListener("mousemove", (e) => {
   if (!lastResult || state.layer === "gabor") return;
   const rect = specCv.getBoundingClientRect();
   const sx = (e.clientX - rect.left) * (specCv.width / rect.width), sy = (e.clientY - rect.top) * (specCv.height / rect.height);
-  const padL = 48, padR = 12, padT = 10, padB = 24, W = specCv.width - padL - padR, H = specCv.height - padT - padB;
+  const padL = 48, padR = 24, padT = 10, padB = 24, W = specCv.width - padL - padR, H = specCv.height - padT - padB;
   if (sx >= padL && sx <= padL + W && sy >= padT && sy <= padT + H) {
     const t = Math.min(lastResult.T - 1, Math.max(0, Math.floor(((sx - padL) / W) * lastResult.T)));
     const f = Math.min(31, Math.max(0, 31 - Math.floor(((sy - padT) / H) * 32)));

@@ -91,17 +91,67 @@ def get_store_and_engine() -> tuple[SoundGuardStore, SoundGuardEngine]:
     return _STORE, _ENGINE
 
 
+STANDALONE_THEME_CSS = """
+<link rel="icon" href="/favicon.ico" type="image/svg+xml" />
+<style id="standalone-theme-tokens">
+  :root {
+    --background: #0b1120;
+    --content: #0f172a;
+    --card: #131c31;
+    --sidebar: #0f172a;
+    --border: #24324d;
+    --card-border: #24324d;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --placeholder: #64748b;
+    --code-foreground: #7dd3fc;
+    --primary: #38bdf8;
+    --primary-foreground: #082f49;
+    --secondary: #1e293b;
+    --secondary-foreground: #e2e8f0;
+    --accent: #0ea5e9;
+    --link: #38bdf8;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --error: #f43f5e;
+    --chart-1: #38bdf8;
+    --chart-2: #22c55e;
+    --chart-3: #f59e0b;
+    --chart-4: #f43f5e;
+  }
+  body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
+</style>
+"""
+
+
+def _inject_standalone_theme(html: str) -> str:
+    if 'id="standalone-theme-tokens"' in html:
+        return html
+    return html.replace("</head>", STANDALONE_THEME_CSS + "\n</head>", 1)
+
+
+@app.get("/favicon.ico")
+def favicon() -> HTMLResponse:
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+        '<rect width="32" height="32" rx="8" fill="#0b1120"/>'
+        '<path d="M5 16h4l3-8 4 16 3-10 3 2h5" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        '</svg>'
+    )
+    return HTMLResponse(content=svg, media_type="image/svg+xml")
+
+
 @app.get("/", response_class=HTMLResponse)
 def index() -> HTMLResponse:
     if APP_HTML_PATH.exists():
-        return HTMLResponse(APP_HTML_PATH.read_text(encoding="utf-8"))
+        return HTMLResponse(_inject_standalone_theme(APP_HTML_PATH.read_text(encoding="utf-8")))
     return HTMLResponse("<h1>SoundGuard Zero API</h1><p>Open <a href='/docs'>/docs</a>.</p>")
 
 
 @app.get("/studio", response_class=HTMLResponse)
 def studio_ui() -> HTMLResponse:
     if STUDIO_HTML_PATH.exists():
-        return HTMLResponse(STUDIO_HTML_PATH.read_text(encoding="utf-8"))
+        return HTMLResponse(_inject_standalone_theme(STUDIO_HTML_PATH.read_text(encoding="utf-8")))
     return HTMLResponse("<h1>AegisNet Studio</h1><p>Studio HTML not found.</p>")
 
 
