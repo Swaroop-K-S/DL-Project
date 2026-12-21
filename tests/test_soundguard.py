@@ -106,7 +106,38 @@ def test_fastapi_multipart_custom_machine_zero_day() -> None:
     assert body["is_anomalous"] is True
     assert body["dae_z_score"] > 5.0
     assert body["health_score_pct"] < 75.0
+    assert "waveform_preview" in body["visuals"] and len(body["visuals"]["waveform_preview"]) == 180
     print(f"[PASS] Custom Live Multipart WAV Calibration & Zero-Day Fault Catch verified (Z={body['dae_z_score']:+.2f}σ, Health={body['health_score_pct']}%)")
+
+    # Verify SQLite persistence & Audit History Ledger
+    r_hist = client.get("/api/history?machine_id=my_lab_ac")
+    assert r_hist.status_code == 200 and r_hist.json()["count"] >= 1
+    r_machines = client.get("/api/machines")
+    assert r_machines.status_code == 200 and any(m["machine_id"] == "my_lab_ac" for m in r_machines.json()["machines"])
+
+    # Verify Plant Fleet Scan across all 5 critical assets
+    r_fleet = client.post("/api/fleet/scan?mode=mixed")
+    assert r_fleet.status_code == 200
+    fl = r_fleet.json()
+    assert fl["assets_scanned"] == 5 and fl["healthy_assets"] == 2 and fl["alert_assets"] == 3
+    assert fl["total_avoided_loss_inr"] > 1000000
+    print(f"[PASS] Plant Fleet Scan verified: {fl['alert_assets']} alerts, {fl['healthy_assets']} nominal, total saved ₹{fl['total_avoided_loss_inr']:,}")
+
+    # Verify Live WebSocket PCM Audio Streaming (/ws/monitor/borewell_pump)
+    fault_wave_sr, fault_wave_pcm = wavfile.read(str(SAMPLES_DIR / "borewell_pump_cavitation_dryrun.wav"))
+    fault_samples = (fault_wave_pcm.astype(np.float64) / 32767.0)[:4000].tolist()
+    with client.websocket_connect("/ws/monitor/borewell_pump") as ws:
+        ws.send_json({"samples": fault_samples, "sample_rate": int(fault_wave_sr)})
+        ws_res = ws.receive_json()
+        assert ws_res["is_anomalous"] is True
+        assert ws_res["diagnosis_key"] == "cavitation_valve_leak"
+        assert ws_res["inference_ms"] > 0
+    print(f"[PASS] Live WebSocket PCM Streaming verified (/ws/monitor/borewell_pump -> {ws_res['diagnosis_key']} in {ws_res['inference_ms']}ms)")
+
+    # Verify Unified AegisNet routes + cleanup custom machine
+    assert client.get("/api/aegisnet/syllabus-map").status_code == 200
+    assert client.delete("/api/machines/my_lab_ac").status_code == 200
+    print("[PASS] SQLite persistence, unified routes & twin cleanup verified!")
 
 
 if __name__ == "__main__":

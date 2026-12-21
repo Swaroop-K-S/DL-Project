@@ -149,16 +149,37 @@ DIAGNOSIS_PLAYBOOKS: Dict[str, Dict[str, object]] = {
 }
 
 
+import time
+from typing import Optional
+from .storage import SoundGuardStore
+
+
 class SoundGuardEngine:
     """
     Zero-Shot Self-Calibrating Real-World Acoustic Guard built on AegisNet Modules 1–5 + EH Mod 4.
+    Supports optional SQLite + NPZ persistence (`SoundGuardStore`) and live PCM array streaming.
     """
 
-    def __init__(self, seed: int = 42):
+    def __init__(self, seed: int = 42, store: Optional[SoundGuardStore] = None):
         self.cnn = AegisCNNFrontend(seed=seed)
         self.fwd_gru = BiLeakyGRUCell(input_dim=16, hidden_dim=12, alpha_leak=0.60, seed=seed + 1)
         self.bwd_gru = BiLeakyGRUCell(input_dim=16, hidden_dim=12, alpha_leak=0.60, seed=seed + 2)
+        self.store = store
         self.twins: Dict[str, MachineAcousticTwin] = {}
+        if self.store is not None:
+            for item in self.store.load_all_twins():
+                self.twins[str(item["machine_id"])] = MachineAcousticTwin(
+                    machine_id=str(item["machine_id"]),
+                    asset_name=str(item["asset_name"]),
+                    domain=str(item["domain"]),
+                    replacement_cost_inr=int(item["replacement_cost_inr"]),
+                    downtime_cost_per_day_inr=int(item["downtime_cost_per_day_inr"]),
+                    dae=item["dae"],
+                    baseline_gabor_energy=item["baseline_gabor_energy"],
+                    baseline_stats=item["baseline_stats"],
+                    calibrated_at=str(item["calibrated_at"]),
+                    calibration_loss_end=float(item["calibration_loss_end"]),
+                )
 
     def calibrate_machine(
         self,
@@ -171,8 +192,9 @@ class SoundGuardEngine:
     ) -> Dict[str, object]:
         """
         Live 1-Shot Calibration: trains a dedicated Module 5 Denoising Autoencoder on a single
-        real healthy WAV recording of ANY machine in < 0.3 seconds!
+        real healthy WAV recording of ANY machine in < 0.3 seconds and persists it to disk!
         """
+        t0 = time.perf_counter()
         waveform, sr = load_wav_bytes(healthy_wav_bytes)
         spec, freqs_hz, times_sec, stats = compute_real_spectrogram_32(waveform, sr=sr)
 
@@ -206,30 +228,54 @@ class SoundGuardEngine:
         )
         self.twins[machine_id] = twin
 
+        if self.store is not None:
+            self.store.save_twin(
+                machine_id=machine_id,
+                asset_name=asset_name,
+                domain=domain,
+                replacement_cost_inr=replacement_cost_inr,
+                downtime_cost_per_day_inr=downtime_cost_per_day_inr,
+                calibrated_at=twin.calibrated_at,
+                calibration_loss_end=twin.calibration_loss_end,
+                dae=dae,
+                baseline_gabor_energy=gabor_energy,
+                baseline_stats=stats,
+            )
+
+        cal_ms = round((time.perf_counter() - t0) * 1000.0, 1)
         return {
             "machine_id": machine_id,
             "asset_name": asset_name,
             "domain": domain,
             "calibrated_at": twin.calibrated_at,
+            "calibration_ms": cal_ms,
             "healthy_dae_mse": round(dae.healthy_mean_err, 6),
             "zero_day_threshold_mse": round(dae.threshold_zero_day, 6),
             "calibration_loss_curve": [round(float(x), 5) for x in losses[::5]],
             "baseline_stats": stats,
         }
 
-    def inspect_audio(self, machine_id: str, wav_bytes: bytes) -> Dict[str, object]:
+    def inspect_audio(self, machine_id: str, wav_bytes: bytes, source: str = "wav_upload") -> Dict[str, object]:
+        waveform, sr = load_wav_bytes(wav_bytes)
+        return self.inspect_waveform(machine_id=machine_id, waveform=waveform, sr=sr, source=source)
+
+    def inspect_waveform(
+        self,
+        machine_id: str,
+        waveform: np.ndarray,
+        sr: int = 8000,
+        source: str = "live_stream",
+        log_to_store: bool = True,
+    ) -> Dict[str, object]:
         """
-        Inspect ANY real WAV recording against the calibrated Machine Acoustic Twin using:
-          - Module 3: Gabor V1 FFT Filter Bank + Separable Conv + Recurrent Pixel-Label Refiner
-          - Module 4: BiLeakyGRU bidirectional encoding + Bahdanau temporal attention
-          - Module 5: Machine-specific Denoising Autoencoder zero-day anomaly scoring
-          - Ethical Hacking Mod 4: Complete Engineering & Security Deliverable + INR cost impact
+        Inspect ANY real audio waveform (from WAV upload OR live WebSocket microphone chunk)
+        against the calibrated Machine Acoustic Twin.
         """
+        t0 = time.perf_counter()
         if machine_id not in self.twins:
             raise KeyError(f"Machine '{machine_id}' is not calibrated yet.")
         twin = self.twins[machine_id]
 
-        waveform, sr = load_wav_bytes(wav_bytes)
         spec, freqs_hz, times_sec, stats = compute_real_spectrogram_32(waveform, sr=sr)
 
         # Module 3 CNN + Gabor V1 extraction
@@ -322,7 +368,13 @@ class SoundGuardEngine:
             stats=stats,
         )
 
-        return {
+        inference_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        # Compact 180-point min/max envelope for crisp live Oscilloscope rendering
+        n_pts = 180
+        idx_wf = np.linspace(0, max(0, len(waveform) - 1), n_pts, dtype=int)
+        wf_preview = np.round(waveform[idx_wf], 3).tolist()
+
+        result = {
             "machine_id": machine_id,
             "asset_name": twin.asset_name,
             "domain": twin.domain,
@@ -339,6 +391,7 @@ class SoundGuardEngine:
             "priority_tier": pb["priority_tier"],
             "safe_runtime": pb["safe_runtime"],
             "avoided_loss_inr": avoided_loss_inr,
+            "inference_ms": inference_ms,
             "diagnostic_reasons": diag_reasons,
             "acoustic_stats": stats,
             "forensic_region": {
@@ -349,9 +402,11 @@ class SoundGuardEngine:
                 "peak_attention_weight": round(float(alpha[peak_t]), 4),
             },
             "visuals": {
+                "waveform_preview": wf_preview,
                 "spectrogram": np.round(spec, 3).tolist(),
                 "residual": np.round(residual, 3).tolist(),
                 "seg_mask": np.round(seg_mask, 3).tolist(),
+                "gabor_complex": np.round(gabor_c, 3).tolist(),
                 "attention_alpha": np.round(alpha, 4).tolist(),
                 "frame_mse": np.round(frame_mse, 5).tolist(),
                 "freqs_hz": np.round(freqs_hz, 1).tolist(),
@@ -359,6 +414,9 @@ class SoundGuardEngine:
             },
             "deliverable": deliverable,
         }
+        if self.store is not None and log_to_store:
+            result["inspection_id"] = self.store.log_inspection(result, source=source)
+        return result
 
     def _diagnose_physical_signature(
         self,

@@ -1,36 +1,55 @@
 """
-SoundGuard Zero — FastAPI Real-World Audio Inspection Server.
+SoundGuard Zero v2.0 — Unified Full-Stack FastAPI Production Server.
+
+Serves BOTH SoundGuard Zero (Real-World WAV/Mic Guard) AND AegisNet Research Lab
+on one unified server with SQLite persistence, twin checkpointing, Fleet Scan, and
+real-time WebSocket live audio monitoring!
 
 Endpoints:
-  GET  /                            - Interactive SoundGuard Zero Web App (Live Mic + Real WAV Upload)
-  GET  /api/health                  - Server & calibrated twins status
-  GET  /api/presets                 - 5 real-world industrial/clinical assets with playable WAV files
-  GET  /api/audio/{filename}        - Stream playable 16-bit PCM WAV sample
-  POST /api/presets/{asset_id}/run  - Calibrate healthy WAV & inspect fault (or healthy) WAV live
-  POST /api/calibrate-wav           - Upload ANY real healthy .wav recording to train a custom Machine Twin live
-  POST /api/inspect-wav             - Upload ANY real .wav recording to detect faults & generate Deliverable
+  GET    /                             - SoundGuard Zero v2.0 Flagship Interactive UI
+  GET    /studio                       - AegisNet Research Forensics Studio UI
+  GET    /api/health                   - Server, SQLite, and calibrated twins status
+  GET    /api/presets                  - 5 real-world industrial/clinical assets + WAV metadata
+  GET    /api/audio/{filename}         - Stream playable 16-bit PCM WAV sample
+  GET    /api/machines                 - List all persisted calibrated Machine Acoustic Twins
+  DELETE /api/machines/{machine_id}    - Delete a custom calibrated twin
+  GET    /api/history                  - Full SQLite inspection & audit history ledger
+  POST   /api/presets/{asset_id}/run   - Inspect preset asset (mode=fault|healthy)
+  POST   /api/fleet/scan               - Scan ALL 5 critical assets -> plant-wide risk & INR summary
+  POST   /api/calibrate-wav            - Upload ANY real healthy .wav -> train & persist Twin live
+  POST   /api/inspect-wav              - Upload ANY real .wav -> detect faults + log Deliverable
+  POST   /api/report/download          - Download Markdown Ethical Hacking & Maintenance Deliverable
+  WS     /ws/monitor/{machine_id}      - Live WebSocket PCM stream for real-time microphone monitoring
+  GET    /api/aegisnet/metrics         - Full trained AegisNet evaluation metrics & benchmarks
+  GET    /api/aegisnet/syllabus-map    - Complete Uploaded + Predicted 6-module engineering syllabus map
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+import numpy as np
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 
-from .audio_io import REAL_WORLD_ASSETS, synthesize_real_world_wav_suite
+from aegisnet.api import SYLLABUS_MAP, get_model_and_summary
+from .audio_io import REAL_WORLD_ASSETS, TARGET_SR, synthesize_real_world_wav_suite
 from .engine import SoundGuardEngine
+from .storage import SoundGuardStore
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SAMPLES_DIR = ROOT_DIR / "real_samples"
+ARTIFACTS_DIR = ROOT_DIR / "artifacts"
 APP_HTML_PATH = ROOT_DIR / "web" / "soundguard.html"
+STUDIO_HTML_PATH = ROOT_DIR / "web" / "index.html"
 
 app = FastAPI(
-    title="SoundGuard Zero — Real-World Acoustic Fault & Covert-Tamper Guard",
-    version="1.0.0",
+    title="SoundGuard Zero — Unified Acoustic Forensics & AegisNet Platform",
+    description="Zero-shot acoustic fault & covert-tamper guard with SQLite persistence, live WebSockets, fleet scanning, and AegisNet DL Modules 1-5 + Ethical Hacking Mod 4.",
 )
 
 app.add_middleware(
@@ -40,62 +59,101 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-_ENGINE: SoundGuardEngine | None = None
+_ENGINE: Optional[SoundGuardEngine] = None
+_STORE: Optional[SoundGuardStore] = None
 
 
-def get_engine() -> SoundGuardEngine:
-    global _ENGINE
+def get_store_and_engine() -> tuple[SoundGuardStore, SoundGuardEngine]:
+    global _ENGINE, _STORE
+    if _STORE is None:
+        _STORE = SoundGuardStore(
+            db_path=ARTIFACTS_DIR / "soundguard.db",
+            twins_dir=ARTIFACTS_DIR / "twins",
+        )
     if _ENGINE is None:
         SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
-        # Ensure all 5 real playable WAV pairs exist on disk
         if not (SAMPLES_DIR / "borewell_pump_healthy.wav").exists():
             synthesize_real_world_wav_suite(SAMPLES_DIR)
-        eng = SoundGuardEngine(seed=42)
-        # Pre-calibrate all 5 real-world asset twins from their healthy WAV recordings
+        eng = SoundGuardEngine(seed=42, store=_STORE)
+        # Ensure all 5 default real-world assets are calibrated & persisted
         for asset_id, meta in REAL_WORLD_ASSETS.items():
-            wav_bytes = (SAMPLES_DIR / str(meta["healthy_wav"])).read_bytes()
-            eng.calibrate_machine(
-                machine_id=asset_id,
-                healthy_wav_bytes=wav_bytes,
-                asset_name=str(meta["name"]),
-                domain=str(meta["domain"]),
-                replacement_cost_inr=int(meta["replacement_cost_inr"]),
-                downtime_cost_per_day_inr=int(meta["downtime_cost_per_day_inr"]),
-            )
+            if asset_id not in eng.twins:
+                wav_bytes = (SAMPLES_DIR / str(meta["healthy_wav"])).read_bytes()
+                eng.calibrate_machine(
+                    machine_id=asset_id,
+                    healthy_wav_bytes=wav_bytes,
+                    asset_name=str(meta["name"]),
+                    domain=str(meta["domain"]),
+                    replacement_cost_inr=int(meta["replacement_cost_inr"]),
+                    downtime_cost_per_day_inr=int(meta["downtime_cost_per_day_inr"]),
+                )
         _ENGINE = eng
-    return _ENGINE
+    return _STORE, _ENGINE
 
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> HTMLResponse:
     if APP_HTML_PATH.exists():
         return HTMLResponse(APP_HTML_PATH.read_text(encoding="utf-8"))
-    return HTMLResponse("<h1>SoundGuard Zero API</h1><p>Open <a href='/docs'>/docs</a> for multipart WAV endpoints.</p>")
+    return HTMLResponse("<h1>SoundGuard Zero API</h1><p>Open <a href='/docs'>/docs</a>.</p>")
+
+
+@app.get("/studio", response_class=HTMLResponse)
+def studio_ui() -> HTMLResponse:
+    if STUDIO_HTML_PATH.exists():
+        return HTMLResponse(STUDIO_HTML_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse("<h1>AegisNet Studio</h1><p>Studio HTML not found.</p>")
 
 
 @app.get("/api/health")
 def health() -> Dict[str, object]:
-    eng = get_engine()
+    store, eng = get_store_and_engine()
     return {
         "status": "ok",
+        "stage": "dev",
+        "persistence": "sqlite+npz",
         "calibrated_machines": list(eng.twins.keys()),
-        "samples_dir": str(SAMPLES_DIR),
+        "total_inspections": len(store.list_history(limit=1000)),
     }
 
 
 @app.get("/api/presets")
 def list_presets() -> Dict[str, object]:
-    get_engine()
-    return {
-        "assets": [
-            {"id": aid, **meta} for aid, meta in REAL_WORLD_ASSETS.items()
-        ]
-    }
+    get_store_and_engine()
+    return {"assets": [{"id": aid, **meta} for aid, meta in REAL_WORLD_ASSETS.items()]}
+
+
+@app.get("/api/machines")
+def list_machines() -> Dict[str, object]:
+    store, _ = get_store_and_engine()
+    return {"machines": store.list_machines_meta()}
+
+
+@app.delete("/api/machines/{machine_id}")
+def delete_machine(machine_id: str) -> Dict[str, object]:
+    if machine_id in REAL_WORLD_ASSETS:
+        raise HTTPException(status_code=400, detail="Built-in preset assets cannot be deleted.")
+    store, eng = get_store_and_engine()
+    eng.twins.pop(machine_id, None)
+    removed = store.delete_twin(machine_id)
+    if not removed:
+        raise HTTPException(status_code=404, detail=f"Machine '{machine_id}' not found.")
+    return {"deleted": True, "machine_id": machine_id}
+
+
+@app.get("/api/history")
+def inspection_history(
+    limit: int = Query(default=25, ge=1, le=200),
+    machine_id: Optional[str] = Query(default=None),
+) -> Dict[str, object]:
+    store, _ = get_store_and_engine()
+    rows = store.list_history(limit=limit, machine_id=machine_id)
+    return {"count": len(rows), "inspections": rows}
 
 
 @app.get("/api/audio/{filename}")
 def stream_audio(filename: str) -> FileResponse:
-    get_engine()
+    get_store_and_engine()
     safe_name = Path(filename).name
     fpath = SAMPLES_DIR / safe_name
     if not fpath.exists() or fpath.suffix.lower() != ".wav":
@@ -107,11 +165,63 @@ def stream_audio(filename: str) -> FileResponse:
 def run_preset(asset_id: str, mode: str = "fault") -> Dict[str, object]:
     if asset_id not in REAL_WORLD_ASSETS:
         raise HTTPException(status_code=404, detail=f"Unknown asset preset '{asset_id}'")
-    eng = get_engine()
+    _, eng = get_store_and_engine()
     meta = REAL_WORLD_ASSETS[asset_id]
     fname = meta["healthy_wav"] if mode == "healthy" else meta["fault_wav"]
     wav_bytes = (SAMPLES_DIR / str(fname)).read_bytes()
-    return eng.inspect_audio(asset_id, wav_bytes)
+    return eng.inspect_audio(asset_id, wav_bytes, source=f"preset_{mode}")
+
+
+@app.post("/api/fleet/scan")
+def fleet_scan(mode: str = "mixed") -> Dict[str, object]:
+    """
+    Runs a live plant-wide acoustic health & security scan across all 5 critical assets.
+    mode='all_fault' inspects every fault WAV; mode='mixed' simulates a realistic plant snapshot
+    (2 nominal + 3 active alerts); mode='all_healthy' verifies baseline plant health.
+    """
+    _, eng = get_store_and_engine()
+    results = []
+    total_saved = 0
+    critical_count = 0
+    healthy_count = 0
+    healthy_set = {"ev_motor", "oxygen_concentrator"} if mode == "mixed" else (set(REAL_WORLD_ASSETS.keys()) if mode == "all_healthy" else set())
+
+    for asset_id, meta in REAL_WORLD_ASSETS.items():
+        use_healthy = asset_id in healthy_set
+        fname = meta["healthy_wav"] if use_healthy else meta["fault_wav"]
+        wav_bytes = (SAMPLES_DIR / str(fname)).read_bytes()
+        res = eng.inspect_audio(asset_id, wav_bytes, source=f"fleet_{mode}")
+        total_saved += int(res["avoided_loss_inr"])
+        if res["is_anomalous"]:
+            critical_count += 1
+        else:
+            healthy_count += 1
+        results.append({
+            "machine_id": asset_id,
+            "asset_name": res["asset_name"],
+            "domain": res["domain"],
+            "diagnosis_key": res["diagnosis_key"],
+            "diagnosis_title": res["diagnosis_title"],
+            "is_anomalous": res["is_anomalous"],
+            "health_score_pct": res["health_score_pct"],
+            "dae_z_score": res["dae_z_score"],
+            "risk_score": res["risk_score"],
+            "severity": res["severity"],
+            "priority_tier": res["priority_tier"],
+            "avoided_loss_inr": res["avoided_loss_inr"],
+            "inference_ms": res["inference_ms"],
+        })
+
+    mean_health = round(sum(r["health_score_pct"] for r in results) / max(len(results), 1), 1)
+    return {
+        "mode": mode,
+        "plant_health_pct": mean_health,
+        "assets_scanned": len(results),
+        "healthy_assets": healthy_count,
+        "alert_assets": critical_count,
+        "total_avoided_loss_inr": total_saved,
+        "results": results,
+    }
 
 
 @app.post("/api/calibrate-wav")
@@ -126,7 +236,9 @@ async def calibrate_wav(
     raw = await file.read()
     if len(raw) < 64:
         raise HTTPException(status_code=400, detail="Uploaded WAV file is too small or empty.")
-    eng = get_engine()
+    if len(raw) > 15 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="WAV file exceeds 15 MB limit.")
+    _, eng = get_store_and_engine()
     try:
         return eng.calibrate_machine(
             machine_id=machine_id,
@@ -148,11 +260,13 @@ async def inspect_wav(
     raw = await file.read()
     if len(raw) < 64:
         raise HTTPException(status_code=400, detail="Uploaded WAV file is too small or empty.")
-    eng = get_engine()
+    if len(raw) > 15 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="WAV file exceeds 15 MB limit.")
+    _, eng = get_store_and_engine()
     if machine_id not in eng.twins:
         raise HTTPException(status_code=404, detail=f"Machine '{machine_id}' not calibrated. Call /api/calibrate-wav first.")
     try:
-        return eng.inspect_audio(machine_id, raw)
+        return eng.inspect_audio(machine_id, raw, source="wav_upload")
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Failed to analyze WAV audio: {exc}") from exc
 
@@ -163,8 +277,58 @@ async def download_report(
     machine_id: str = Form(default="borewell_pump"),
 ) -> str:
     raw = await file.read()
-    eng = get_engine()
+    _, eng = get_store_and_engine()
     if machine_id not in eng.twins:
         raise HTTPException(status_code=404, detail=f"Machine '{machine_id}' not calibrated.")
-    res = eng.inspect_audio(machine_id, raw)
+    res = eng.inspect_audio(machine_id, raw, source="report_download")
     return str(res["deliverable"]["markdown_report"])
+
+
+@app.websocket("/ws/monitor/{machine_id}")
+async def ws_live_monitor(websocket: WebSocket, machine_id: str) -> None:
+    """
+    Real-Time WebSocket Monitoring Endpoint:
+    Accepts JSON payloads `{ "samples": [float, ...], "sample_rate": 8000 }` from the browser
+    microphone ring buffer and streams back sub-50ms AegisNet diagnostic frames!
+    """
+    await websocket.accept()
+    _, eng = get_store_and_engine()
+    if machine_id not in eng.twins:
+        await websocket.send_json({"error": f"Machine '{machine_id}' is not calibrated."})
+        await websocket.close(code=1008)
+        return
+    try:
+        while True:
+            msg = await websocket.receive_text()
+            payload = json.loads(msg)
+            samples = np.asarray(payload.get("samples", []), dtype=np.float64)
+            sr = int(payload.get("sample_rate", TARGET_SR))
+            if len(samples) < 512:
+                await websocket.send_json({"error": "Need at least 512 PCM samples per frame."})
+                continue
+            res = eng.inspect_waveform(machine_id=machine_id, waveform=samples, sr=sr, source="ws_live", log_to_store=False)
+            await websocket.send_json({
+                "machine_id": machine_id,
+                "health_score_pct": res["health_score_pct"],
+                "dae_z_score": res["dae_z_score"],
+                "is_anomalous": res["is_anomalous"],
+                "diagnosis_key": res["diagnosis_key"],
+                "diagnosis_title": res["diagnosis_title"],
+                "risk_score": res["risk_score"],
+                "severity": res["severity"],
+                "inference_ms": res["inference_ms"],
+                "forensic_region": res["forensic_region"],
+            })
+    except WebSocketDisconnect:
+        return
+
+
+@app.get("/api/aegisnet/metrics")
+def aegisnet_metrics() -> Dict[str, object]:
+    _, summary = get_model_and_summary()
+    return summary
+
+
+@app.get("/api/aegisnet/syllabus-map")
+def aegisnet_syllabus() -> Dict[str, object]:
+    return {"modules": SYLLABUS_MAP}
