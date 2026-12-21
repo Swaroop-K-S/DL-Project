@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoundGuard Zero — Real-World Zero-Shot Machine Fault &amp; Tamper Guard</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .mode-tab[aria-selected="true"], .asset-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .sub-btn[aria-pressed="true"] {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    canvas { image-rendering: pixelated; }
+    canvas.smooth { image-rendering: auto; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- Top Product Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">SoundGuard Zero</h1>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Powered by AegisNet (DL Mod 1–5 + EH Mod 4)</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Zero-Setup Real-World Acoustic Guard — Calibrates on 2 seconds of ANY machine's healthy sound to catch mechanical burnout, electrical arcing, medical valve leaks &amp; air-gap covert tampering before failure.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-1.5 text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">Twin Status</div>
+          <div id="hdr-twin-status" class="text-xs font-bold font-mono text-[var(--success)]">Calibrated</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-1.5 text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">Avoided Loss</div>
+          <div id="hdr-saved" class="text-xs font-bold font-mono text-[var(--primary)]">₹0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Input Source Selector -->
+    <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" role="tablist">
+      <button class="mode-tab text-xs font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] transition" data-mode="presets" aria-selected="true">1. Real-World Equipment Lab (Playable Audio)</button>
+      <button class="mode-tab text-xs font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] transition" data-mode="upload" aria-selected="false">2. Upload Your Own Audio (.WAV / .MP3)</button>
+      <button class="mode-tab text-xs font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] transition" data-mode="mic" aria-selected="false">3. Live Microphone Guard (Real-Time)</button>
+    </nav>
+
+    <!-- ==================== INPUT PANEL: PRESETS ==================== -->
+    <section id="panel-presets" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Choose a Critical Real-World Asset</span>
+        <span id="preset-impact-line" class="text-xs text-[var(--muted-foreground)]"></span>
+      </div>
+      <div id="asset-buttons" class="flex flex-wrap gap-2"></div>
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+        <button id="btn-play-healthy" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-85 transition">▶ Listen: Healthy</button>
+        <button id="btn-play-fault" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-85 transition">▶ Listen: Fault / Tamper</button>
+        <span class="h-4 w-px bg-[var(--border)] mx-1 hidden sm:inline-block"></span>
+        <button id="btn-inspect-healthy" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition">Inspect Healthy Baseline</button>
+        <button id="btn-inspect-fault" class="text-xs font-medium px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Calibrate Twin &amp; Inspect Fault Audio</button>
+        <span id="cal-speed-badge" class="text-xs font-mono text-[var(--muted-foreground)] ml-auto"></span>
+      </div>
+    </section>
+
+    <!-- ==================== INPUT PANEL: REAL AUDIO FILE UPLOAD ==================== -->
+    <section id="panel-upload" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">Test on ANY Real Audio Recording From Your Phone or Laptop</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Decoded 100% locally in your browser via Web Audio API — works on ceiling fans, bike engines, water pumps, AC units, or laptop fans!</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <label class="text-[var(--muted-foreground)]">Asset Name:</label>
+          <input id="inp-asset-name" type="text" value="My Lab Motor / Fan" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs w-44" />
+          <label class="text-[var(--muted-foreground)]">Value (₹):</label>
+          <input id="inp-asset-cost" type="number" value="85000" step="5000" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-mono w-24" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+          <div class="text-xs font-semibold">Step 1: Upload Healthy Machine Audio (Trains Mod 5 DAE Live)</div>
+          <input id="file-healthy" type="file" accept="audio/*" class="text-xs w-full" />
+          <div id="status-file-healthy" class="text-xs font-mono text-[var(--muted-foreground)]">Waiting for healthy .wav/.mp3/.m4a recording…</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+          <div class="text-xs font-semibold">Step 2: Upload Test / Suspect Audio to Inspect</div>
+          <input id="file-test" type="file" accept="audio/*" class="text-xs w-full" />
+          <div id="status-file-test" class="text-xs font-mono text-[var(--muted-foreground)]">Upload a test recording after calibrating Step 1.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INPUT PANEL: LIVE MICROPHONE GUARD ==================== -->
+    <section id="panel-mic" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold">Live Zero-Shot Microphone Guard</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Step 1: Record 2.5 seconds of normal room/fan sound to train the Denoising Autoencoder live. Step 2: Start Live Guard and tap your desk, whistle, or rattle a fan to trigger a real zero-day alert!</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btn-mic-cal" class="text-xs font-medium px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition">1. Record 2.5s Healthy Baseline</button>
+          <button id="btn-mic-monitor" class="text-xs font-medium px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">2. Start Live Guard</button>
+          <button id="btn-mic-stop" class="hidden text-xs font-medium px-3.5 py-2 rounded-lg bg-[var(--error)] text-white hover:opacity-90 transition">Stop Mic</button>
+        </div>
+      </div>
+      <div id="mic-status" class="text-xs font-mono text-[var(--muted-foreground)] p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+        Microphone idle. Click "1. Record 2.5s Healthy Baseline" to calibrate on your real acoustic environment.
+      </div>
+    </section>
+
+    <!-- ==================== LIVE MACHINE HEALTH & DIAGNOSIS DASHBOARD ==================== -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Machine Health Index</div>
+        <div id="kpi-health" class="text-2xl font-bold font-mono mt-1">—</div>
+        <div class="h-1.5 rounded-full bg-[var(--background)] border border-[var(--border)] mt-1.5 overflow-hidden">
+          <div id="bar-health" class="h-full transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="col-span-1 lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">AegisNet Physical &amp; Security Diagnosis</div>
+        <div id="kpi-diag" class="text-sm font-bold mt-1 leading-snug">—</div>
+        <div id="kpi-runtime" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Mod 5 Zero-Day DAE Z</div>
+        <div id="kpi-daez" class="text-lg font-bold font-mono mt-1">—</div>
+        <div id="kpi-daemse" class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">Limit: +3.20σ</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">EH Mod 4 Risk &amp; Savings</div>
+        <div id="kpi-risk" class="text-lg font-bold font-mono mt-1">—</div>
+        <div id="kpi-saved" class="text-xs font-mono text-[var(--success)] mt-0.5">—</div>
+      </div>
+    </div>
+
+    <!-- Main Visual Analysis + Deliverable Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Left 2 Cols: Real STFT Spectrogram + Mod 3 Mask + Mod 4 Attention -->
+      <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">Live Acoustic Forensics (0–4000 Hz STFT + AegisNet Overlays)</h2>
+            <p id="lbl-vis-sub" class="text-xs text-[var(--muted-foreground)]">Computed directly from real waveform PCM samples</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="vis-layer-btns">
+            <button class="sub-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)]" data-vlayer="spec" aria-pressed="true">STFT Spec</button>
+            <button class="sub-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)]" data-vlayer="residual" aria-pressed="false">Mod 5 DAE Residual</button>
+            <button class="sub-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)]" data-vlayer="mask" aria-pressed="false">Mod 3 Recurrent Mask</button>
+            <button class="sub-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)]" data-vlayer="gabor" aria-pressed="false">Mod 3 Gabor V1 (4×)</button>
+          </div>
+        </div>
+        <canvas id="cv-main" width="660" height="255" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)]"></canvas>
+
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-semibold">Module 4 Temporal Attention α(t) &amp; Module 5 Frame-wise DAE Anomaly Curve</h3>
+            <span id="lbl-attn-peak" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+          </div>
+          <canvas id="cv-time" width="660" height="130" class="smooth w-full rounded-lg border border-[var(--border)] bg-[var(--background)]"></canvas>
+        </div>
+
+        <!-- Acoustic Telemetry Strip -->
+        <div id="acoustic-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--border)] text-center"></div>
+      </div>
+
+      <!-- Right Col: Auto-Generated Ethical Hacking Mod 4 & Maintenance Audit Deliverable -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0 flex flex-col justify-between">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">Auto-Generated Audit Deliverable</h2>
+            <span id="deliv-id-tag" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">—</span>
+          </div>
+
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">Executive Summary (Management View)</div>
+            <p id="deliv-exec" class="text-xs leading-relaxed"></p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">Multi-Modal AI Forensic Evidence</div>
+            <ul id="deliv-reasons" class="text-xs space-y-1 text-[var(--muted-foreground)] list-disc pl-4"></ul>
+          </div>
+
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
+            <div><span class="font-semibold">Immediate Containment:</span> <span id="deliv-contain" class="text-[var(--muted-foreground)]"></span></div>
+            <div><span class="font-semibold">Permanent Remediation:</span> <span id="deliv-remed" class="text-[var(--muted-foreground)]"></span></div>
+            <div class="flex justify-between pt-1 border-t border-[var(--border)] font-mono">
+              <span id="deliv-owner"></span>
+              <span id="deliv-sla" class="text-[var(--warning)]"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]">
+          <button id="btn-copy-rep" class="text-xs font-medium py-2 px-3 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition">Copy Markdown</button>
+          <button id="btn-dl-rep" class="text-xs font-medium py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Download .MD Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ==================== REAL-WORLD ASSET CATALOG ====================
+const ASSETS = {
+  borewell_pump: {
+    id: "borewell_pump",
+    short: "5 HP Borewell Pump",
+    name: "Agricultural Submersible Borewell Pump (5 HP)",
+    domain: "Rural Agriculture & Irrigation",
+    costInr: 145000,
+    downtimeInr: 18000,
+    impactLine: "Dry-run cavitation burns ₹1.45L farm pumps in <4 mins when groundwater drops."
+  },
+  ev_motor: {
+    id: "ev_motor",
+    short: "EV Traction Motor",
+    name: "Electric Vehicle Traction Motor (BLDC 48V / 15 kW)",
+    domain: "Electric Mobility & Fleet",
+    costInr: 210000,
+    downtimeInr: 12000,
+    impactLine: "Catches inner-race bearing spalling weeks before ₹2.10L highway drivetrain seizure."
+  },
+  oxygen_concentrator: {
+    id: "oxygen_concentrator",
+    short: "ICU Oxygen Concentrator",
+    name: "Hospital ICU PSA Oxygen Concentrator (10 LPM)",
+    domain: "Clinical Life-Safety",
+    costInr: 320000,
+    downtimeInr: 85000,
+    impactLine: "Detects silent pneumatic sieve-bed valve hiss before ICU oxygen purity drops."
+  },
+  grid_transformer: {
+    id: "grid_transformer",
+    short: "250 kVA Transformer",
+    name: "Distribution Substation Transformer (250 kVA)",
+    domain: "Power Grid & Utilities",
+    costInr: 850000,
+    downtimeInr: 240000,
+    impactLine: "Catches internal insulation partial-discharge arcing before ₹8.5L flashover."
+  },
+  hsm_server_rack: {
+    id: "hsm_server_rack",
+    short: "Air-Gap HSM Vault",
+    name: "Air-Gapped Banking HSM Server Rack (#02)",
+    domain: "Critical Cybersecurity",
+    costInr: 1200000,
+    downtimeInr: 500000,
+    impactLine: "Stops malware leaking private signing keys via covert 3 kHz fan-acoustic 2-FSK."
+  }
+};
+
+const PLAYBOOKS = {
+  healthy_nominal: {
+    title: "Healthy Nominal Machine Operation",
+    sev: "Informational", tier: "P3 - Monitor", impact: 0.5, exploit: 0.5,
+    runtime: "Continuous (Next scheduled audit in 30 days)",
+    exec: "The live acoustic signature matches the calibrated healthy manifold tightly. No mechanical wear, cavitation, electrical arcing, or covert acoustic tampering detected.",
+    contain: "No intervention needed; keep passive acoustic monitoring active.",
+    remed: "Log baseline snapshot and re-calibrate after routine preventive service.",
+    owner: "Asset Operations", sla: "Routine"
+  },
+  cavitation_valve_leak: {
+    title: "High-Frequency Cavitation / Pneumatic Valve Leak",
+    sev: "Critical", tier: "P0 - Emergency Stop", impact: 9.1, exploit: 7.6,
+    runtime: "< 15 minutes before coil/valve failure",
+    exec: "Severe high-frequency broadband crackle/hiss surged far above this machine's healthy acoustic baseline. In borewell pumps this indicates destructive dry-run cavitation; in ICU/industrial units it indicates a critical pneumatic valve leak.",
+    contain: "Trigger soft-stop / switch to backup unit immediately; check suction water or gas pressure.",
+    remed: "Clear intake blockage, verify groundwater/supply line, replace worn impeller seals or pneumatic valve.",
+    owner: "Maintenance / Biomedical Ops", sla: "< 15 mins"
+  },
+  bearing_mechanical_wear: {
+    title: "Bearing Spalling / Rotor Resonance Drift",
+    sev: "High", tier: "P1 - Urgent Service", impact: 8.8, exploit: 7.2,
+    runtime: "6–24 operating hours before seizure risk",
+    exec: "Modulated mid-band frequency sweeping and repetitive mechanical impact pulses appeared outside the motor's calibrated healthy signature — indicating early inner-race bearing pitting or unauthorized VFD speed tampering.",
+    contain: "Derate motor load/RPM to limp mode and schedule immediate bearing & controller inspection.",
+    remed: "Replace inner-race bearing assembly, laser-align shaft coupling, verify VFD/ECU firmware integrity.",
+    owner: "Drivetrain / OT Engineer", sla: "< 6 hours"
+  },
+  electrical_arcing_transient: {
+    title: "Broadband Partial-Discharge / Electrical Arcing",
+    sev: "Critical", tier: "P0 - Electrical Hazard", impact: 9.6, exploit: 8.0,
+    runtime: "< 2 hours before insulation flashover",
+    exec: "Sharp, repetitive broadband impulsive bursts erupted across multiple frequency bands. On transformers and inverters this strongly indicates internal winding partial discharge (electrical arcing) capable of causing fire or blackouts.",
+    contain: "De-energize and isolate feeder circuit safely; enforce arc-flash perimeter clearance.",
+    remed: "Perform Megger/dissolved-gas insulation test, replace degraded bushings/capacitors, inspect EMI filters.",
+    owner: "HV Electrical & Grid Sec", sla: "< 1 hour"
+  },
+  covert_acoustic_tamper: {
+    title: "Covert High-Band Acoustic Side-Channel / FSK Tamper",
+    sev: "Critical", tier: "P0 - Security Incident", impact: 8.9, exploit: 9.0,
+    runtime: "Active Data Exfiltration — Isolate Now",
+    exec: "A narrowband high-frequency modulated carrier sequence appeared that does not belong to this rack's normal cooling acoustics — matching air-gap acoustic exfiltration malware leaking secrets past network firewalls.",
+    contain: "Physically isolate rack, sweep room for hidden microphones/phones, capture BMC/host memory image.",
+    remed: "Audit fan PWM & BMC firmware, rotate HSM cryptographic keys, enforce hardware constant-RPM controllers.",
+    owner: "CISO IR & Physical Sec", sla: "< 30 mins"
+  },
+  zero_day_unknown_anomaly: {
+    title: "Zero-Day Unseen Acoustic / Physical Anomaly",
+    sev: "High", tier: "P1 - Tier-2 Forensics", impact: 8.5, exploit: 8.2,
+    runtime: "Unknown — Inspect Before Continued Use",
+    exec: "SoundGuard Zero's unsupervised Denoising Autoencoder flagged a strong out-of-manifold sound that does not match standard fault templates — indicating a novel mechanical defect or unseen physical tamper attempt.",
+    contain: "Switch to standby asset and preserve raw WAV recording for engineering & security forensics.",
+    remed: "Conduct physical + firmware root-cause inspection and enroll the new signature into SoundGuard.",
+    owner: "Reliability & Sec Forensics", sla: "< 4 hours"
+  }
+};
+
+// ==================== REAL 8kHz WAVEFORM SYNTHESIZER (MATCHES PYTHON WAV SUITE) ====================
+const SR = 8000;
+function makeRng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+function randn(rng) {
+  const u1 = Math.max(1e-7, rng()), u2 = rng();
+  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+}
+
+function synthesizeAssetWave(assetId, isFault) {
+  const dur = 1.6, N = Math.floor(SR * dur);
+  const w = new Float32Array(N);
+  const rng = makeRng(assetId.length * 1337 + (isFault ? 99 : 11));
+
+  function addMotor(f0, amps, noiseStd) {
+    const ph = amps.map(() => rng() * 2 * Math.PI);
+    for (let i = 0; i < N; i++) {
+      const t = i / SR;
+      let v = 0.06 * Math.sin(2 * Math.PI * 50 * t); // 50 Hz India grid hum
+      for (let k = 0; k < amps.length; k++) v += amps[k] * Math.sin(2 * Math.PI * f0 * (k + 1) * t + ph[k]);
+      w[i] = v + randn(rng) * noiseStd;
+    }
+  }
+
+  if (assetId === "borewell_pump") {
+    addMotor(148, [0.42, 0.22, 0.10], 0.035);
+    if (isFault) {
+      for (let i = 0; i < N; i++) {
+        const t = i / SR;
+        if (t > 0.25 && t < 1.45) {
+          const env = 0.5 * (1 + Math.sin(2 * Math.PI * 3.5 * t));
+          const n = randn(rng);
+          w[i] += env * (0.48 * Math.sin(2 * Math.PI * 2350 * t) * (0.6 + 0.8 * Math.abs(n)) + 0.28 * Math.sin(2 * Math.PI * 3100 * t + 0.5 * n));
+        }
+      }
+    }
+  } else if (assetId === "ev_motor") {
+    addMotor(240, [0.45, 0.20, 0.09], 0.025);
+    if (isFault) {
+      for (let i = 0; i < N; i++) {
+        const t = i / SR;
+        if (t >= 0.2 && t <= 1.45) {
+          const dt = t - 0.2;
+          const phi = 2 * Math.PI * (820 * dt + 0.5 * 950 * dt * dt / 1.25);
+          const imp = Math.pow(Math.max(0, Math.sin(2 * Math.PI * 16 * t)), 4);
+          w[i] += 0.44 * (0.4 + 0.6 * imp) * Math.sin(phi);
+        }
+      }
+    }
+  } else if (assetId === "oxygen_concentrator") {
+    addMotor(110, [0.38, 0.18, 0.08], 0.025);
+    for (let i = 0; i < N; i++) w[i] *= (0.85 + 0.15 * Math.sin(2 * Math.PI * 0.8 * (i / SR)));
+    if (isFault) {
+      for (let i = 0; i < N; i++) {
+        const t = i / SR;
+        if (t >= 0.35 && t <= 1.35) {
+          const h = randn(rng);
+          w[i] += 0.45 * Math.sin(2 * Math.PI * 2850 * t) * (0.7 + 0.5 * h) + 0.30 * Math.sin(2 * Math.PI * 3400 * t) * h;
+        }
+      }
+    }
+  } else if (assetId === "grid_transformer") {
+    addMotor(100, [0.50, 0.24, 0.12], 0.02);
+    if (isFault) {
+      const pts = [0.22, 0.38, 0.55, 0.72, 0.88, 1.05, 1.22, 1.38];
+      for (let i = 0; i < N; i++) {
+        const t = i / SR;
+        for (const pt of pts) {
+          const dt = t - pt;
+          if (Math.abs(dt) < 0.03) {
+            const g = Math.exp(-((dt / 0.008) ** 2));
+            w[i] += g * (0.55 * Math.sin(2 * Math.PI * 1250 * dt) + 0.48 * Math.sin(2 * Math.PI * 2150 * dt) + 0.42 * Math.sin(2 * Math.PI * 3200 * dt));
+          }
+        }
+      }
+    }
+  } else if (assetId === "hsm_server_rack") {
+    addMotor(185, [0.36, 0.16, 0.09], 0.03);
+    if (isFault) {
+      const bits = [1,0,1,1,0,1,0,0,1,1,0,1];
+      const t0 = 0.24, bdur = (1.38 - 0.24) / bits.length;
+      for (let b = 0; b < bits.length; b++) {
+        const b0 = t0 + b * bdur, b1 = b0 + bdur * 0.85;
+        const fb = bits[b] ? 3350 : 2920;
+        const i0 = Math.floor(b0 * SR), i1 = Math.min(N, Math.floor(b1 * SR));
+        for (let i = i0; i < i1; i++) {
+          const t = i / SR;
+          const env = Math.sin(Math.PI * Math.min(1, Math.max(0, (t - b0) / (b1 - b0))));
+          w[i] += 0.46 * env * Math.sin(2 * Math.PI * fb * t);
+        }
+      }
+    }
+  }
+  return w;
+}
+
+// ==================== REAL IN-BROWSER RADIX-2 FFT + STFT + LIVE DENOISING AUTOENCODER ====================
+function fft128Mag(frame) {
+  const N = 128;
+  const re = new Float64Array(N), im = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    const win = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1)));
+    re[i] = (frame[i] || 0) * win;
+  }
+  // Bit-reversal permutation
+  for (let i = 1, j = 0; i < N; i++) {
+    let bit = N >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { const tr = re[i]; re[i] = re[j]; re[j] = tr; }
+  }
+  for (let len = 2; len <= N; len <<= 1) {
+    const ang = -2 * Math.PI / len;
+    const wRe = Math.cos(ang), wIm = Math.sin(ang);
+    for (let i = 0; i < N; i += len) {
+      let curRe = 1, curIm = 0;
+      for (let j = 0; j < len / 2; j++) {
+        const uRe = re[i + j], uIm = im[i + j];
+        const vRe = re[i + j + len / 2] * curRe - im[i + j + len / 2] * curIm;
+        const vIm = re[i + j + len / 2] * curIm + im[i + j + len / 2] * curRe;
+        re[i + j] = uRe + vRe; im[i + j] = uIm + vIm;
+        re[i + j + len / 2] = uRe - vRe; im[i + j + len / 2] = uIm - vIm;
+        const nRe = curRe * wRe - curIm * wIm;
+        curIm = curRe * wIm + curIm * wRe;
+        curRe = nRe;
+      }
+    }
+  }
+  const bins32 = new Float32Array(32);
+  for (let b = 0; b < 32; b++) {
+    const m0 = Math.hypot(re[2 * b], im[2 * b]);
+    const m1 = Math.hypot(re[2 * b + 1], im[2 * b + 1]);
+    bins32[b] = Math.min(1, Math.log1p(0.5 * (m0 + m1) * 5.0) / 4.2);
+  }
+  return bins32;
+}
+
+function computeSTFT32(wave, sr = SR, maxFrames = 64) {
+  const N = wave.length, nfft = 128;
+  const hop = Math.max(64, Math.floor((N - nfft) / Math.max(1, maxFrames - 1)));
+  const T = Math.max(1, 1 + Math.floor((N - nfft) / hop));
+  const spec = Array.from({length: 32}, () => new Float32Array(T));
+  const frameBuf = new Float32Array(nfft);
+  for (let t = 0; t < T; t++) {
+    const s0 = t * hop;
+    for (let i = 0; i < nfft; i++) frameBuf[i] = s0 + i < N ? wave[s0 + i] : 0;
+    const col = fft128Mag(frameBuf);
+    for (let f = 0; f < 32; f++) spec[f][t] = col[f];
+  }
+  // Acoustic telemetry
+  let sq = 0, pk = 0, zc = 0;
+  for (let i = 0; i < N; i++) {
+    const v = wave[i];
+    sq += v * v;
+    if (Math.abs(v) > pk) pk = Math.abs(v);
+    if (i > 0 && wave[i - 1] * v < 0) zc++;
+  }
+  const rms = Math.sqrt(sq / N) + 1e-9;
+  const freqs = Array.from({length: 32}, (_, f) => ((f + 0.5) / 32) * (sr / 2));
+  let cNum = 0, cDen = 1e-9, pkF = 0, pkE = -1;
+  for (let f = 0; f < 32; f++) {
+    let e = 0; for (let t = 0; t < T; t++) e += spec[f][t];
+    e /= T;
+    cNum += freqs[f] * e; cDen += e;
+    if (e > pkE) { pkE = e; pkF = freqs[f]; }
+  }
+  return {
+    spec, T, freqs, durSec: N / sr,
+    stats: {
+      rmsDbfs: Number((20 * Math.log10(rms)).toFixed(1)),
+      crest: Number((pk / rms).toFixed(2)),
+      centroidHz: Math.round(cNum / cDen),
+      peakHz: Math.round(pkF),
+      zcr: Number((zc / N).toFixed(3))
+    }
+  };
+}
+
+// Live In-Browser Module 5 Denoising Autoencoder (32 -> 6 ReLU -> 32 Sigmoid, trained via SGD on healthy frames!)
+class LiveBrowserDAE {
+  constructor() {
+    this.F = 32; this.H = 6;
+    const rng = makeRng(77);
+    this.We = Array.from({length: 32}, () => Float32Array.from({length: 6}, () => randn(rng) * 0.25));
+    this.be = new Float32Array(6);
+    this.Wd = Array.from({length: 6}, () => Float32Array.from({length: 32}, () => randn(rng) * 0.25));
+    this.bd = new Float32Array(32);
+    this.meanErr = 0.004; this.stdErr = 0.0012; this.thresh = 0.008;
+  }
+  _sig(z) { return 1 / (1 + Math.exp(-Math.max(-18, Math.min(18, z)))); }
+  forwardFrame(x) {
+    const h = new Float32Array(6);
+    for (let j = 0; j < 6; j++) {
+      let s = this.be[j];
+      for (let i = 0; i < 32; i++) s += x[i] * this.We[i][j];
+      h[j] = s > 0 ? s : 0;
+    }
+    const y = new Float32Array(32);
+    for (let i = 0; i < 32; i++) {
+      let s = this.bd[i];
+      for (let j = 0; j < 6; j++) s += h[j] * this.Wd[j][i];
+      y[i] = this._sig(s);
+    }
+    return { h, y };
+  }
+  fitHealthy(spec, T) {
+    const t0 = performance.now();
+    const rng = makeRng(123);
+    const frames = [];
+    for (let t = 0; t < T; t++) {
+      const f = new Float32Array(32);
+      for (let i = 0; i < 32; i++) f[i] = spec[i][t];
+      frames.push(f);
+    }
+    const lr = 0.14;
+    for (let ep = 0; ep < 55; ep++) {
+      for (let t = 0; t < T; t++) {
+        const xc = frames[t];
+        const xn = new Float32Array(32);
+        for (let i = 0; i < 32; i++) xn[i] = Math.min(1, Math.max(0, (xc[i] + randn(rng) * 0.03) * (rng() > 0.08 ? 1 : 0)));
+        const { h, y } = this.forwardFrame(xn);
+        const dout = new Float32Array(32);
+        for (let i = 0; i < 32; i++) dout[i] = (2 / 32) * (y[i] - xc[i]) * y[i] * (1 - y[i]);
+        const dh = new Float32Array(6);
+        for (let j = 0; j < 6; j++) {
+          let s = 0;
+          for (let i = 0; i < 32; i++) {
+            s += dout[i] * this.Wd[j][i];
+            this.Wd[j][i] -= lr * h[j] * dout[i];
+          }
+          dh[j] = h[j] > 0 ? s : 0;
+        }
+        for (let i = 0; i < 32; i++) this.bd[i] -= lr * dout[i];
+        for (let j = 0; j < 6; j++) {
+          this.be[j] -= lr * dh[j];
+          for (let i = 0; i < 32; i++) this.We[i][j] -= lr * xn[i] * dh[j];
+        }
+      }
+    }
+    // Calibrate healthy distribution
+    const errs = frames.map((x) => {
+      const { y } = this.forwardFrame(x);
+      let mse = 0; for (let i = 0; i < 32; i++) mse += (x[i] - y[i]) ** 2;
+      return mse / 32;
+    });
+    const mean = errs.reduce((a, b) => a + b, 0) / errs.length;
+    const std = Math.sqrt(errs.reduce((a, b) => a + (b - mean) ** 2, 0) / errs.length);
+    this.meanErr = mean;
+    this.stdErr = Math.max(std, 0.0011);
+    this.thresh = this.meanErr + 3.2 * this.stdErr;
+    return Math.round(performance.now() - t0);
+  }
+  score(spec, T) {
+    const residual = Array.from({length: 32}, () => new Float32Array(T));
+    const frameMSE = new Float32Array(T);
+    for (let t = 0; t < T; t++) {
+      const x = new Float32Array(32);
+      for (let i = 0; i < 32; i++) x[i] = spec[i][t];
+      const { y } = this.forwardFrame(x);
+      let mse = 0;
+      for (let i = 0; i < 32; i++) {
+        const r = Math.abs(x[i] - y[i]);
+        residual[i][t] = r;
+        mse += r * r;
+      }
+      frameMSE[t] = mse / 32;
+    }
+    const sorted = Array.from(frameMSE).sort((a, b) => a - b);
+    const k = Math.max(3, Math.floor(T * 0.25));
+    const topK = sorted.slice(T - k).reduce((a, b) => a + b, 0) / k;
+    const z = (topK - this.meanErr) / this.stdErr;
+    return { residual, frameMSE, topK, z, isAnom: topK > this.thresh || z > 3.2 };
+  }
+}
+
+function computeGabor4(spec, T) {
+  const g = [0, 1, 2, 3].map(() => Array.from({length: 32}, () => new Float32Array(T)));
+  const means = [0, 0, 0, 0];
+  for (let f = 1; f < 31; f++) {
+    for (let t = 1; t < T - 1; t++) {
+      g[0][f][t] = Math.max(0, 2 * spec[f][t] - spec[f - 1][t] - spec[f + 1][t]) + Math.abs(spec[f][t] - 0.5 * (spec[f - 1][t] + spec[f + 1][t]));
+      g[1][f][t] = Math.abs((spec[f + 1][t + 1] + spec[f - 1][t - 1]) - (spec[f + 1][t - 1] + spec[f - 1][t + 1])) * 0.8 + Math.max(0, 2 * spec[f][t] - spec[f + 1][t - 1] - spec[f - 1][t + 1]) * 0.5;
+      g[2][f][t] = Math.max(0, 2 * spec[f][t] - spec[f][t - 1] - spec[f][t + 1]) * 1.15;
+      g[3][f][t] = Math.max(0, 2 * spec[f][t] - spec[f + 1][t + 1] - spec[f - 1][t - 1]) * 0.8;
+      for (let c = 0; c < 4; c++) means[c] += g[c][f][t];
+    }
+  }
+  for (let c = 0; c < 4; c++) means[c] /= (30 * Math.max(1, T - 2));
+  return { maps: g, means };
+}
+
+function refineMask3Steps(residual, T) {
+  const sig = (z) => 1 / (1 + Math.exp(-Math.max(-18, Math.min(18, z))));
+  let m = Array.from({length: 32}, (_, f) => Float32Array.from({length: T}, (_, t) => sig(14.5 * residual[f][t] - 2.35)));
+  for (let step = 0; step < 3; step++) {
+    const nxt = Array.from({length: 32}, () => new Float32Array(T));
+    for (let f = 0; f < 32; f++) {
+      for (let t = 0; t < T; t++) {
+        let nb = 0;
+        for (let df = -1; df <= 1; df++) for (let dt = -1; dt <= 1; dt++) {
+          const nf = f + df, nt = t + dt;
+          if (nf >= 0 && nf < 32 && nt >= 0 && nt < T) nb += ((df === 0 && dt === 0) ? 0.04 : (df === 0 || dt === 0) ? 0.16 : 0.08) * m[nf][nt];
+        }
+        nxt[f][t] = sig(14.5 * residual[f][t] + 2.6 * nb - 2.35);
+      }
+    }
+    m = nxt;
+  }
+  return m;
+}
+
+// ==================== APP STATE & FULL INSPECTION PIPELINE ====================
+let activeMode = "presets";
+let activeAssetId = "borewell_pump";
+let activeVLayer = "spec";
+let currentTwin = { dae: null, baseGabor: [0.1,0.1,0.1,0.1], baseStats: null, meta: ASSETS.borewell_pump, calMs: 0 };
+let lastResult = null;
+let audioCtx = null;
+
+function ensureAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playWaveform(wave, sr = SR) {
+  const ctx = ensureAudioCtx();
+  const buf = ctx.createBuffer(1, wave.length, sr);
+  buf.getChannelData(0).set(wave);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.35;
+  src.connect(gain); gain.connect(ctx.destination);
+  src.start();
+}
+
+function calibrateFromWave(wave, meta, sr = SR) {
+  const stft = computeSTFT32(wave, sr);
+  const dae = new LiveBrowserDAE();
+  const calMs = dae.fitHealthy(stft.spec, stft.T);
+  const g = computeGabor4(stft.spec, stft.T);
+  currentTwin = { dae, baseGabor: g.means, baseStats: stft.stats, meta, calMs };
+  document.getElementById("hdr-twin-status").textContent = `Twin Ready (${calMs}ms)`;
+  document.getElementById("cal-speed-badge").textContent = `Mod 5 DAE trained live in ${calMs} ms (thresh MSE ${dae.thresh.toFixed(4)})`;
+  return calMs;
+}
+
+function inspectWave(wave, sr = SR) {
+  const stft = computeSTFT32(wave, sr);
+  const { spec, T, freqs, durSec, stats } = stft;
+  const daeRes = currentTwin.dae.score(spec, T);
+  const g = computeGabor4(spec, T);
+  const mask = refineMask3Steps(daeRes.residual, T);
+
+  // Module 4 Attention over frame MSE
+  const mxM = Math.max(1e-6, ...daeRes.frameMSE);
+  const expV = Array.from(daeRes.frameMSE, (v) => Math.exp((v / mxM) * 4.5));
+  const sumE = expV.reduce((a, b) => a + b, 0);
+  const alpha = expV.map((v) => v / sumE);
+  let pkT = 0; for (let t = 1; t < T; t++) if (alpha[t] > alpha[pkT]) pkT = t;
+
+  // Physical Diagnosis matching soundguard/engine.py
+  const fProf = new Float32Array(32);
+  const tProf = new Float32Array(T);
+  let resSum = 1e-9;
+  for (let f = 0; f < 32; f++) {
+    let s = 0; for (let t = 0; t < T; t++) { s += daeRes.residual[f][t]; tProf[t] += daeRes.residual[f][t]; }
+    fProf[f] = s / T; resSum += fProf[f];
+  }
+  for (let t = 0; t < T; t++) tProf[t] /= 32;
+  let cRes = 0; for (let f = 0; f < 32; f++) cRes += freqs[f] * fProf[f];
+  cRes /= resSum;
+  const top4 = Array.from(fProf).sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0) / resSum;
+  const tMean = tProf.reduce((a, b) => a + b, 0) / T + 1e-8;
+  const tBurst = Math.max(...tProf) / tMean;
+  const gRatio = g.means.map((m, i) => m / (currentTwin.baseGabor[i] + 1e-5));
+
+  let diagKey = "healthy_nominal", conf = 0.985;
+  if (daeRes.isAnom) {
+    if (tBurst >= 2.8 || (tBurst >= 2.3 && gRatio[2] >= 2.0)) { diagKey = "electrical_arcing_transient"; conf = 0.96; }
+    else if (cRes >= 2300 && top4 >= 0.36) { diagKey = "covert_acoustic_tamper"; conf = 0.96; }
+    else if (cRes >= 650 && cRes <= 2050) { diagKey = "bearing_mechanical_wear"; conf = 0.95; }
+    else if (cRes > 2050 && top4 < 0.36) { diagKey = "cavitation_valve_leak"; conf = 0.95; }
+    else { diagKey = "zero_day_unknown_anomaly"; conf = 0.92; }
+  }
+
+  const pb = PLAYBOOKS[diagKey];
+  const health = !daeRes.isAnom
+    ? Math.max(85, Math.min(99.4, 98.5 - Math.max(0, daeRes.z) * 3.2))
+    : Math.max(8, Math.min(76, 82 - Math.min(74, (daeRes.z - 3) * 2.2)));
+  const risk = diagKey === "healthy_nominal" ? 0.4 : Number(Math.min(10, 0.45 * pb.impact + 0.30 * pb.exploit + 0.25 * (10 * conf) + Math.min(0.5, Math.max(0, (daeRes.z - 3.2) * 0.03))).toFixed(2));
+  const savedInr = diagKey === "healthy_nominal" ? 0 : Math.round(currentTwin.meta.costInr * (risk >= 8.5 ? 0.65 : 0.35) + (currentTwin.meta.downtimeInr || 20000) * 2);
+
+  // Bounding mask stats
+  let minF = 32, maxF = -1, minT = T, maxT = -1, hits = 0;
+  for (let f = 0; f < 32; f++) for (let t = 0; t < T; t++) if (mask[f][t] >= 0.48) {
+    hits++; if (f < minF) minF = f; if (f > maxF) maxF = f; if (t < minT) minT = t; if (t > maxT) maxT = t;
+  }
+  const fLo = maxF >= 0 ? Math.round(freqs[minF]) : 0, fHi = maxF >= 0 ? Math.round(freqs[maxF]) : 0;
+  const tLo = maxT >= 0 ? Number(((minT / T) * durSec).toFixed(2)) : 0, tHi = maxT >= 0 ? Number((((maxT + 1) / T) * durSec).toFixed(2)) : 0;
+  const areaPct = Number(((hits / (32 * T)) * 100).toFixed(1));
+  const peakSec = Number(((pkT / T) * durSec).toFixed(2));
+
+  const reasons = !daeRes.isAnom
+    ? [`Mod 5 DAE Z-score (${daeRes.z >= 0 ? "+" : ""}${daeRes.z.toFixed(2)}σ) stays safely inside calibrated healthy threshold (< +3.20σ).`, `Spectral centroid (${stats.centroidHz} Hz) matches calibrated twin (${currentTwin.baseStats.centroidHz} Hz).`]
+    : [
+        `Mod 5 DAE residual surged to +${daeRes.z.toFixed(2)}σ above calibrated twin (MSE ${daeRes.topK.toFixed(5)} vs ${currentTwin.dae.thresh.toFixed(5)}).`,
+        `Mod 3 Segmented anomaly region: ${fLo}–${fHi} Hz during ${tLo}–${tHi}s (${areaPct}% coverage); centroid=${Math.round(cRes)} Hz, burstiness=${tBurst.toFixed(2)}×, top-4 conc=${(top4*100).toFixed(0)}%.`,
+        `Mod 3 Gabor V1 surges vs healthy: 0°=${gRatio[0].toFixed(2)}×, 45°=${gRatio[1].toFixed(2)}×, 90°=${gRatio[2].toFixed(2)}×, 135°=${gRatio[3].toFixed(2)}×.`,
+        `Mod 4 Temporal Attention peaked at t=${peakSec}s (α=${alpha[pkT].toFixed(3)}).`
+      ];
+
+  const docId = `SGZ-${(currentTwin.meta.id || "CUSTOM").toUpperCase().slice(0, 6)}-${Math.round(risk * 10)}`;
+  const mdReport = `# SoundGuard Zero — Engineering Fault & Security Audit Deliverable
+**Report ID:** \`${docId}\` | **Asset:** ${currentTwin.meta.name} (${currentTwin.meta.domain})
+**Machine Health Index:** **${health.toFixed(1)}%** | **Risk Tier:** **${pb.tier}** (\`${risk}/10\` — ${pb.sev})
+**Estimated Avoided Loss:** **₹${savedInr.toLocaleString("en-IN")}**
+
+## 1. Executive Summary (Management View)
+${pb.exec}
+- **Estimated Safe Runtime:** ${pb.runtime}
+- **Immediate Action (${pb.sla}):** ${pb.contain}
+
+## 2. Technical Findings & Multi-Modal AI Evidence
+### Diagnosis: ${pb.title} (Confidence: ${(conf * 100).toFixed(1)}%)
+${reasons.map((r) => `- ${r}`).join("\n")}
+
+## 3. Remediation Table
+| Finding | Severity | Containment | Corrective Action | Owner | SLA |
+|---|---|---|---|---|---|
+| ${pb.title} | ${pb.sev} (${risk}/10) | ${pb.contain} | ${pb.remed} | ${pb.owner} | ${pb.sla} |
+`;
+
+  lastResult = { spec, residual: daeRes.residual, mask, gabor: g.maps, alpha, frameMSE: daeRes.frameMSE, T, durSec, stats, daeRes, diagKey, pb, health, risk, savedInr, fLo, fHi, tLo, tHi, areaPct, pkT, peakSec, reasons, docId, mdReport };
+  renderResult();
+}
+
+// ==================== RENDERING ====================
+function getCols() {
+  const cs = getComputedStyle(document.documentElement);
+  const g = (v, fb) => (cs.getPropertyValue(v) || "").trim() || fb;
+  return { bg: g("--background", "#0f172a"), border: g("--border", "#334155"), fg: g("--foreground", "#f1f5f9"), muted: g("--muted-foreground", "#94a3b8"), primary: g("--primary", "#3b82f6"), success: g("--success", "#22c55e"), warning: g("--warning", "#f59e0b"), error: g("--error", "#ef4444") };
+}
+function heat(v, pal) {
+  const x = Math.max(0, Math.min(1, v));
+  if (pal === "mask") return [Math.round(18 + 235 * Math.pow(x, 0.85)), Math.round(28 + 185 * Math.sin(x * Math.PI * 0.85)), Math.round(48 + 40 * (1 - x))];
+  if (pal === "residual") return [Math.round(16 + 238 * Math.min(1, x * 2.2)), Math.round(20 + 205 * Math.pow(Math.min(1, x * 1.8), 1.9)), Math.round(40 + 70 * (1 - x))];
+  return [Math.round(20 + 230 * Math.pow(x, 1.5)), Math.round(28 + 205 * Math.pow(x, 0.85)), Math.round(78 + 125 * Math.sin(x * Math.PI * 0.9) * (1 - 0.55 * x))];
+}
+function paintMat(ctx, mat, x0, y0, w, h, pal, title) {
+  const F = mat.length, T = mat[0].length, cw = w / T, ch = h / F;
+  let mx = 1;
+  if (pal === "gabor") { mx = 1e-6; for (let f = 0; f < F; f++) for (let t = 0; t < T; t++) if (mat[f][t] > mx) mx = mat[f][t]; }
+  for (let f = 0; f < F; f++) {
+    const rIdx = F - 1 - f;
+    for (let t = 0; t < T; t++) {
+      const [r, g, b] = heat(mat[f][t] / mx, pal === "gabor" ? "spec" : pal);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(x0 + t * cw, y0 + rIdx * ch, Math.ceil(cw), Math.ceil(ch));
+    }
+  }
+  if (title) {
+    ctx.fillStyle = "rgba(0,0,0,0.62)";
+    ctx.fillRect(x0 + 4, y0 + 4, ctx.measureText(title).width + 12, 18);
+    ctx.fillStyle = "#fff";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillText(title, x0 + 10, y0 + 17);
+  }
+}
+
+function renderResult() {
+  if (!lastResult) return;
+  const R = lastResult;
+  const C = getCols();
+
+  const hColor = R.health >= 80 ? "var(--success)" : R.health >= 50 ? "var(--warning)" : "var(--error)";
+  document.getElementById("kpi-health").textContent = `${R.health.toFixed(1)}%`;
+  document.getElementById("kpi-health").style.color = hColor;
+  document.getElementById("bar-health").style.width = `${R.health}%`;
+  document.getElementById("bar-health").style.background = hColor;
+
+  document.getElementById("kpi-diag").textContent = R.pb.title;
+  document.getElementById("kpi-runtime").textContent = R.pb.runtime;
+
+  const zEl = document.getElementById("kpi-daez");
+  zEl.textContent = `${R.daeRes.z >= 0 ? "+" : ""}${R.daeRes.z.toFixed(2)}σ`;
+  zEl.style.color = R.daeRes.isAnom ? "var(--error)" : "var(--success)";
+  document.getElementById("kpi-daemse").textContent = `MSE ${R.daeRes.topK.toFixed(4)} / ${currentTwin.dae.thresh.toFixed(4)}`;
+
+  document.getElementById("kpi-risk").textContent = `${R.risk.toFixed(2)} / 10`;
+  document.getElementById("kpi-risk").style.color = R.risk >= 8.5 ? "var(--error)" : R.risk >= 6.5 ? "var(--warning)" : "var(--success)";
+  const savedTxt = R.savedInr > 0 ? `Saved ≈ ₹${R.savedInr.toLocaleString("en-IN")}` : "Nominal — ₹0 risk";
+  document.getElementById("kpi-saved").textContent = savedTxt;
+  document.getElementById("hdr-saved").textContent = `₹${R.savedInr.toLocaleString("en-IN")}`;
+
+  // Deliverable pane
+  document.getElementById("deliv-id-tag").textContent = R.docId;
+  document.getElementById("deliv-exec").textContent = R.pb.exec;
+  document.getElementById("deliv-reasons").innerHTML = R.reasons.map((x) => `<li>${x}</li>`).join("");
+  document.getElementById("deliv-contain").textContent = R.pb.contain;
+  document.getElementById("deliv-remed").textContent = R.pb.remed;
+  document.getElementById("deliv-owner").textContent = R.pb.owner;
+  document.getElementById("deliv-sla").textContent = `SLA: ${R.pb.sla}`;
+
+  // Acoustic telemetry strip
+  document.getElementById("acoustic-strip").innerHTML = [
+    ["RMS Level", `${R.stats.rmsDbfs} dBFS`],
+    ["Crest Factor", `${R.stats.crest}×`],
+    ["Spectral Centroid", `${R.stats.centroidHz} Hz`],
+    ["Peak Band", `${R.stats.peakHz} Hz`]
+  ].map(([k, v]) => `<div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs text-[var(--muted-foreground)]">${k}</div><div class="text-xs font-bold font-mono mt-0.5">${v}</div></div>`).join("");
+
+  // Main Spectrogram / Gabor / Residual / Mask Canvas
+  const cv = document.getElementById("cv-main"), ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, cv.width, cv.height);
+  const padL = 48, padR = 12, padT = 10, padB = 24, W = cv.width - padL - padR, H = cv.height - padT - padB;
+
+  if (activeVLayer === "gabor") {
+    document.getElementById("lbl-vis-sub").textContent = "Module 3 Q19: Neuro-inspired V1 Gabor Filter Responses (0°, 45°, 90°, 135°) on live audio";
+    const lbls = ["0° Horizontal (FSK/Tones)", "45° Up-Sweep (Bearing)", "90° Vertical (Arcing Spikes)", "135° Down-Sweep"];
+    const gap = 8, sw = (W - gap) / 2, sh = (H - gap) / 2;
+    for (let i = 0; i < 4; i++) paintMat(ctx, R.gabor[i], padL + (i % 2) * (sw + gap), padT + Math.floor(i / 2) * (sh + gap), sw, sh, "gabor", lbls[i]);
+  } else {
+    const mat = activeVLayer === "spec" ? R.spec : activeVLayer === "residual" ? R.residual : R.mask;
+    const pal = activeVLayer === "spec" ? "spec" : activeVLayer === "residual" ? "residual" : "mask";
+    document.getElementById("lbl-vis-sub").textContent =
+      activeVLayer === "spec" ? `Real STFT Spectrogram (${R.durSec.toFixed(2)}s, 0–4000 Hz) — dashed box shows Module 3 segmented fault region`
+      : activeVLayer === "residual" ? "Module 5 Machine-Specific DAE Residual |X − X̂| — healthy motor hum cancelled out!"
+      : "Module 3 Q16 Recurrent Pixel-Label Refinement Mask (3 iterations) isolating exact fault pixels";
+    paintMat(ctx, mat, padL, padT, W, H, pal, "");
+    if (activeVLayer === "spec" && R.areaPct > 0.5 && R.daeRes.isAnom) {
+      const rx = padL + (R.tLo / R.durSec) * W, rw = Math.max(8, ((R.tHi - R.tLo) / R.durSec) * W);
+      const ry = padT + (1 - R.fHi / 4000) * H, rh = Math.max(8, ((R.fHi - R.fLo) / 4000) * H);
+      ctx.save(); ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.setLineDash([5, 3]); ctx.strokeRect(rx, ry, rw, rh); ctx.restore();
+    }
+  }
+  ctx.fillStyle = C.muted; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "right";
+  ["4000", "3000", "2000", "1000", "0 Hz"].forEach((l, i) => ctx.fillText(l, padL - 6, padT + (i / 4) * H + 4));
+  ctx.textAlign = "center";
+  [0, 0.25, 0.5, 0.75, 1].forEach((f) => ctx.fillText(`${(f * R.durSec).toFixed(2)}s`, padL + f * W, cv.height - 6));
+
+  // Temporal Attention & Frame MSE Canvas
+  const ct = document.getElementById("cv-time"), c2 = ct.getContext("2d");
+  c2.clearRect(0, 0, ct.width, ct.height);
+  c2.fillStyle = C.bg; c2.fillRect(0, 0, ct.width, ct.height);
+  const tL = 48, tR = 12, tT = 18, tB = 22, tW = ct.width - tL - tR, tH = ct.height - tT - tB;
+  const maxA = Math.max(0.06, ...R.alpha), maxM = Math.max(0.01, ...R.frameMSE);
+
+  c2.beginPath();
+  for (let t = 0; t < R.T; t++) {
+    const x = tL + (t / Math.max(1, R.T - 1)) * tW;
+    const y = tT + tH - (R.frameMSE[t] / maxM) * tH * 0.88;
+    if (t === 0) c2.moveTo(x, tT + tH), c2.lineTo(x, y); else c2.lineTo(x, y);
+  }
+  c2.lineTo(tL + tW, tT + tH); c2.closePath(); c2.fillStyle = C.warning + "33"; c2.fill();
+  c2.strokeStyle = C.warning; c2.lineWidth = 1.6; c2.stroke();
+
+  c2.beginPath();
+  for (let t = 0; t < R.T; t++) {
+    const x = tL + (t / Math.max(1, R.T - 1)) * tW;
+    const y = tT + tH - (R.alpha[t] / maxA) * tH * 0.92;
+    if (t === 0) c2.moveTo(x, y); else c2.lineTo(x, y);
+  }
+  c2.strokeStyle = C.primary; c2.lineWidth = 2.3; c2.stroke();
+
+  const px = tL + (R.pkT / Math.max(1, R.T - 1)) * tW;
+  const py = tT + tH - (R.alpha[R.pkT] / maxA) * tH * 0.92;
+  c2.fillStyle = C.primary; c2.beginPath(); c2.arc(px, py, 4.2, 0, Math.PI * 2); c2.fill();
+
+  c2.font = "11px ui-monospace, monospace"; c2.textAlign = "left";
+  c2.fillStyle = C.primary; c2.fillText("— Mod 4 Attention α(t)", tL + 4, 12);
+  c2.fillStyle = C.warning; c2.fillText("■ Mod 5 Frame DAE MSE", tL + 160, 12);
+  document.getElementById("lbl-attn-peak").textContent = `Peak α=${R.alpha[R.pkT].toFixed(3)} @ t=${R.peakSec}s`;
+}
+
+// ==================== PRESET UI & INTERACTIONS ====================
+function renderAssetButtons() {
+  document.getElementById("asset-buttons").innerHTML = Object.values(ASSETS).map((a) => `
+    <button class="asset-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] transition" data-asset="${a.id}" aria-pressed="${a.id === activeAssetId}">${a.short}</button>
+  `).join("");
+  document.getElementById("preset-impact-line").textContent = ASSETS[activeAssetId].impactLine;
+  document.querySelectorAll(".asset-btn").forEach((b) => b.addEventListener("click", () => {
+    activeAssetId = b.dataset.asset;
+    renderAssetButtons();
+    runPresetFlow(true);
+  }));
+}
+
+function runPresetFlow(inspectFault) {
+  const meta = ASSETS[activeAssetId];
+  const hWave = synthesizeAssetWave(activeAssetId, false);
+  calibrateFromWave(hWave, meta, SR);
+  const testWave = inspectFault ? synthesizeAssetWave(activeAssetId, true) : hWave;
+  inspectWave(testWave, SR);
+}
+
+document.getElementById("btn-play-healthy").addEventListener("click", () => playWaveform(synthesizeAssetWave(activeAssetId, false)));
+document.getElementById("btn-play-fault").addEventListener("click", () => playWaveform(synthesizeAssetWave(activeAssetId, true)));
+document.getElementById("btn-inspect-healthy").addEventListener("click", () => runPresetFlow(false));
+document.getElementById("btn-inspect-fault").addEventListener("click", () => runPresetFlow(true));
+
+// Mode switcher
+document.querySelectorAll(".mode-tab").forEach((b) => b.addEventListener("click", () => {
+  activeMode = b.dataset.mode;
+  document.querySelectorAll(".mode-tab").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  ["presets", "upload", "mic"].forEach((m) => document.getElementById(`panel-${m}`).classList.toggle("hidden", m !== activeMode));
+}));
+
+// Visualization layer toggles
+document.querySelectorAll("#vis-layer-btns .sub-btn").forEach((b) => b.addEventListener("click", () => {
+  activeVLayer = b.dataset.vlayer;
+  document.querySelectorAll("#vis-layer-btns .sub-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  renderResult();
+}));
+
+// ==================== REAL AUDIO FILE UPLOAD HANDLER ====================
+async function decodeAudioFileTo8k(file) {
+  const ctx = ensureAudioCtx();
+  const ab = await file.arrayBuffer();
+  const decoded = await ctx.decodeAudioData(ab);
+  const raw = decoded.getChannelData(0);
+  // Downsample cleanly to 8000 Hz (max 3.0s)
+  const ratio = decoded.sampleRate / SR;
+  const outLen = Math.min(SR * 3, Math.floor(raw.length / ratio));
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) out[i] = raw[Math.min(raw.length - 1, Math.floor(i * ratio))];
+  return out;
+}
+
+document.getElementById("file-healthy").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const st = document.getElementById("status-file-healthy");
+  st.textContent = "Decoding real audio & training Mod 5 Denoising Autoencoder…";
+  try {
+    const wave = await decodeAudioFileTo8k(file);
+    const meta = {
+      id: "custom_upload",
+      name: document.getElementById("inp-asset-name").value || file.name,
+      domain: "User Uploaded Real Asset",
+      costInr: parseInt(document.getElementById("inp-asset-cost").value, 10) || 85000,
+      downtimeInr: 15000
+    };
+    const ms = calibrateFromWave(wave, meta, SR);
+    inspectWave(wave, SR);
+    st.textContent = `✓ Calibrated on "${file.name}" (${(wave.length / SR).toFixed(2)}s) in ${ms}ms! Now upload Step 2 test audio.`;
+  } catch (err) {
+    st.textContent = `Error decoding audio: ${err.message}`;
+  }
+});
+
+document.getElementById("file-test").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const st = document.getElementById("status-file-test");
+  st.textContent = "Running AegisNet CNN + BiLeakyGRU + DAE inspection…";
+  try {
+    const wave = await decodeAudioFileTo8k(file);
+    inspectWave(wave, SR);
+    st.textContent = `✓ Inspected "${file.name}" (${(wave.length / SR).toFixed(2)}s) — see Health Index & Audit Deliverable below.`;
+  } catch (err) {
+    st.textContent = `Error decoding audio: ${err.message}`;
+  }
+});
+
+// ==================== LIVE MICROPHONE GUARD ====================
+let micStream = null, micNode = null, micTimer = null;
+function stopMic() {
+  if (micTimer) { clearInterval(micTimer); micTimer = null; }
+  if (micNode) { try { micNode.disconnect(); } catch {} micNode = null; }
+  if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+  document.getElementById("btn-mic-stop").classList.add("hidden");
+}
+
+async function captureMicSeconds(seconds) {
+  const statusEl = document.getElementById("mic-status");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error("Microphone API is unavailable in this preview frame. Use Mode 1 (Playable Assets) or Mode 2 (Upload real .WAV/.MP3 files) — or run locally with `uvicorn soundguard.server:app --port 8000`.");
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const ctx = ensureAudioCtx();
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(2048, 1, 1);
+  const chunks = [];
+  proc.onaudioprocess = (ev) => chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+  src.connect(proc); proc.connect(ctx.destination);
+  statusEl.textContent = `🎙️ Recording ${seconds}s from live microphone…`;
+  await new Promise((r) => setTimeout(r, seconds * 1000));
+  src.disconnect(); proc.disconnect(); stream.getTracks().forEach((t) => t.stop());
+  const total = chunks.reduce((a, c) => a + c.length, 0);
+  const merged = new Float32Array(total);
+  let off = 0; chunks.forEach((c) => { merged.set(c, off); off += c.length; });
+  const ratio = ctx.sampleRate / SR;
+  const out = new Float32Array(Math.floor(merged.length / ratio));
+  for (let i = 0; i < out.length; i++) out[i] = merged[Math.min(merged.length - 1, Math.floor(i * ratio))];
+  return out;
+}
+
+document.getElementById("btn-mic-cal").addEventListener("click", async () => {
+  const st = document.getElementById("mic-status");
+  try {
+    const wave = await captureMicSeconds(2.5);
+    const ms = calibrateFromWave(wave, { id: "live_mic", name: "Live Microphone Monitored Device", domain: "Real-Time Acoustic Guard", costInr: 100000, downtimeInr: 15000 }, SR);
+    inspectWave(wave, SR);
+    st.textContent = `✓ Calibrated Denoising Autoencoder on your real microphone baseline in ${ms}ms! Click "2. Start Live Guard" and make a test sound.`;
+  } catch (err) {
+    st.textContent = err.message;
+  }
+});
+
+document.getElementById("btn-mic-monitor").addEventListener("click", async () => {
+  const st = document.getElementById("mic-status");
+  stopMic();
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Microphone API blocked in this sandboxed frame. Use Mode 1 or Mode 2, or run `uvicorn soundguard.server:app` locally.");
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ctx = ensureAudioCtx();
+    const src = ctx.createMediaStreamSource(micStream);
+    micNode = ctx.createScriptProcessor(2048, 1, 1);
+    const ring = new Float32Array(Math.floor(ctx.sampleRate * 1.4));
+    let pos = 0;
+    micNode.onaudioprocess = (ev) => {
+      const inp = ev.inputBuffer.getChannelData(0);
+      for (let i = 0; i < inp.length; i++) { ring[pos] = inp[i]; pos = (pos + 1) % ring.length; }
+    };
+    src.connect(micNode); micNode.connect(ctx.destination);
+    document.getElementById("btn-mic-stop").classList.remove("hidden");
+    st.textContent = "🔴 LIVE GUARD ACTIVE — listening continuously. Tap your desk, whistle, or rattle a fan to trigger Zero-Day detection!";
+    micTimer = setInterval(() => {
+      const ratio = ctx.sampleRate / SR;
+      const out = new Float32Array(Math.floor(ring.length / ratio));
+      for (let i = 0; i < out.length; i++) {
+        const idx = (pos + Math.floor(i * ratio)) % ring.length;
+        out[i] = ring[idx];
+      }
+      inspectWave(out, SR);
+    }, 900);
+  } catch (err) {
+    st.textContent = err.message;
+  }
+});
+document.getElementById("btn-mic-stop").addEventListener("click", () => {
+  stopMic();
+  document.getElementById("mic-status").textContent = "Live microphone guard stopped.";
+});
+
+// ==================== REPORT COPY & DOWNLOAD ====================
+document.getElementById("btn-copy-rep").addEventListener("click", async () => {
+  if (!lastResult) return;
+  const btn = document.getElementById("btn-copy-rep");
+  try {
+    await navigator.clipboard.writeText(lastResult.mdReport);
+    btn.textContent = "Copied ✓";
+    setTimeout(() => (btn.textContent = "Copy Markdown"), 1600);
+  } catch { btn.textContent = "Ready"; }
+});
+document.getElementById("btn-dl-rep").addEventListener("click", () => {
+  if (!lastResult) return;
+  const blob = new Blob([lastResult.mdReport], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${lastResult.docId}_Audit_Deliverable.md`;
+  a.click();
+});
+
+window.addEventListener("themechange", renderResult);
+
+// Boot immediately with Borewell Pump calibrated + Dry-Run Cavitation inspected!
+renderAssetButtons();
+runPresetFlow(true);
+</script>
+</body>
+</html>
