@@ -153,11 +153,50 @@ def test_fastapi_multipart_custom_machine_zero_day() -> None:
 
     # Verify Unified AegisNet routes + cleanup custom machine
     assert client.get("/api/aegisnet/syllabus-map").status_code == 200
+
+    # Upgraded engine analytics on the uploaded inspection
+    assert "fault_probabilities" in body and abs(sum(body["fault_probabilities"].values()) - 1.0) < 0.05
+    assert len(body["band_profile"]) == 4
+    assert len(body["harmonic_peaks"]) == 3
+    assert "epistemic_uncertainty" in body and "predictive_entropy" in body
+
+    # Online benign-drift baseline adaptation (EMA blend)
+    drifted = custom_healthy * 1.08 + rng.normal(0, 0.01, len(custom_healthy))
+    r_adapt = client.post(
+        "/api/machines/my_lab_ac/adapt",
+        files={"file": ("my_ac_drift.wav", _arr_to_wav_bytes(drifted), "audio/wav")},
+        data={"blend": "0.3"},
+    )
+    assert r_adapt.status_code == 200, r_adapt.text
+
+    # Remaining-useful-life forecast from SQLite Health Index history
+    r_rul = client.get("/api/machines/borewell_pump/rul")
+    assert r_rul.status_code == 200 and "trend_status" in r_rul.json()
+
+    # Unified live AegisNet inference + PWA shell + cross-link aliases
+    r_ag = client.post("/api/aegisnet/analyze", json={"scenario": "zero_day_novel", "seed": 42})
+    assert r_ag.status_code == 200 and "analysis" in r_ag.json()
+    assert client.get("/manifest.json").status_code == 200
+    assert client.get("/sw.js").status_code == 200
+    assert client.get("/studio.html").status_code == 200
+    assert client.get("/index.html").status_code == 200
+
+    # Clear this machine's ledger, then remove the twin
+    r_clear = client.delete("/api/history?machine_id=my_lab_ac")
+    assert r_clear.status_code == 200 and r_clear.json()["cleared"] is True
+    assert client.get("/api/history?machine_id=my_lab_ac").json()["count"] == 0
     assert client.delete("/api/machines/my_lab_ac").status_code == 200
-    print("[PASS] Threshold tuning, analytics, CSV export, timing middleware & twin cleanup verified!")
+    print("[PASS] Threshold tuning, analytics, CSV export, baseline adaptation, RUL, PWA routes & twin cleanup verified!")
+
+
+def test_engine_uses_trained_checkpoint() -> None:
+    eng = SoundGuardEngine(seed=42)
+    assert eng.uses_trained_checkpoint is True
+    print("[PASS] SoundGuard engine runs the trained AegisNet checkpoint")
 
 
 if __name__ == "__main__":
+    test_engine_uses_trained_checkpoint()
     test_real_world_assets_end_to_end()
     test_fastapi_multipart_custom_machine_zero_day()
     print("\nALL SOUNDGUARD ZERO REAL-WORLD TESTS PASSED!")

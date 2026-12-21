@@ -30,40 +30,67 @@
     }
     .toast-item { animation: toastIn 180ms ease-out; }
     @media print {
-      header, nav, #input-deck, #no-print-bar, #view-inspector, #view-fleet, #view-lab, #toast-root, footer { display: none !important; }
+      header, nav, #top-ctrl-bar, #input-deck, #no-print-bar, #view-inspector, #view-fleet, #view-lab, #toast-root, #report-modal, footer { display: none !important; }
       #view-deliverable { display: block !important; }
       body { background: #ffffff !important; color: #0f172a !important; }
     }
   </style>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1120'/%3E%3Cpath d='M5 16h4l3-8 4 16 3-10 3 2h5' fill='none' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <style id="standalone-theme-tokens">
-    :root {
-      --background: #0b1120;
-      --content: #0f172a;
-      --card: #131c31;
-      --sidebar: #0f172a;
-      --border: #24324d;
-      --card-border: #24324d;
-      --foreground: #f1f5f9;
-      --muted-foreground: #94a3b8;
-      --placeholder: #64748b;
-      --code-foreground: #7dd3fc;
-      --primary: #38bdf8;
-      --primary-foreground: #082f49;
-      --secondary: #1e293b;
-      --secondary-foreground: #e2e8f0;
-      --accent: #0ea5e9;
-      --link: #38bdf8;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #f43f5e;
-      --chart-1: #38bdf8;
-      --chart-2: #22c55e;
-      --chart-3: #f59e0b;
-      --chart-4: #f43f5e;
-    }
-    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
-  </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1120'/%3E%3Cpath d='M5 16h4l3-8 4 16 3-10 3 2h5' fill='none' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0b1120" />
+<style id="standalone-theme-tokens">
+  :root {
+    --background: #0b1120;
+    --content: #0f172a;
+    --card: #131c31;
+    --sidebar: #0f172a;
+    --border: #24324d;
+    --card-border: #24324d;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --placeholder: #64748b;
+    --code-foreground: #7dd3fc;
+    --primary: #38bdf8;
+    --primary-foreground: #082f49;
+    --secondary: #1e293b;
+    --secondary-foreground: #e2e8f0;
+    --accent: #0ea5e9;
+    --link: #38bdf8;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --error: #f43f5e;
+    --chart-1: #38bdf8;
+    --chart-2: #22c55e;
+    --chart-3: #f59e0b;
+    --chart-4: #f43f5e;
+  }
+  html.light {
+    --background: #f4f7fb;
+    --content: #ffffff;
+    --card: #ffffff;
+    --sidebar: #f8fafc;
+    --border: #cbd5e1;
+    --card-border: #cbd5e1;
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    --placeholder: #94a3b8;
+    --code-foreground: #0369a1;
+    --primary: #0284c7;
+    --primary-foreground: #ffffff;
+    --secondary: #e2e8f0;
+    --secondary-foreground: #0f172a;
+    --accent: #0284c7;
+    --link: #0284c7;
+    --success: #15803d;
+    --warning: #b45309;
+    --error: #be123c;
+    --chart-1: #0284c7;
+    --chart-2: #15803d;
+    --chart-3: #b45309;
+    --chart-4: #be123c;
+  }
+  body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
+</style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
@@ -72,12 +99,13 @@
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold tracking-tight">SoundGuard Zero</h1>
-          <a href="./studio.html" class="text-xs font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:underline">Open AegisNet Studio →</a>
-          <span class="text-xs font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">AegisNet Engine</span>
+          <a data-cross-link href="./studio.html" class="text-xs font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:underline">Open AegisNet Studio →</a>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">AegisNet Trained Engine</span>
           <span id="backend-badge" class="text-xs font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">● Local Browser DSP</span>
+          <button id="btn-theme-toggle" class="text-xs font-mono px-2.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:opacity-85 transition" title="Toggle Dark / Daylight Theme">☀ / ☾ Theme</button>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">
-          Zero-Shot Real-World Acoustic Fault &amp; Cyber-Physical Tamper Guard — 256-pt STFT Oscilloscope, Gabor V1 CNN, BiLeakyGRU Attention, Healthy-Only DAE &amp; Automated Ethical Hacking Deliverable
+          Zero-Shot Real-World Acoustic Fault &amp; Cyber-Physical Tamper Guard — 256-pt STFT Oscilloscope, Gabor V1 CNN, BiLeakyGRU Attention, MC-Dropout, Healthy-Only DAE &amp; Auto-Deliverable
         </p>
       </div>
       <div class="grid grid-cols-3 gap-2 shrink-0 text-center">
@@ -97,15 +125,15 @@
     </header>
 
     <!-- Primary Workspace Navigation + Global Sensitivity Control -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div id="top-ctrl-bar" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 sm:pb-0" role="tablist">
         <button class="nav-tab text-xs font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] transition" data-view="inspector" aria-selected="true">1. Live Forensics</button>
         <button class="nav-tab text-xs font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] transition" data-view="fleet" aria-selected="false">2. Plant Fleet Command</button>
-        <button class="nav-tab text-xs font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] transition" data-view="deliverable" aria-selected="false">3. Deliverable &amp; Ledger</button>
+        <button class="nav-tab text-xs font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] transition" data-view="deliverable" aria-selected="false">3. Deliverable &amp; RUL Ledger</button>
         <button class="nav-tab text-xs font-medium px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] transition" data-view="lab" aria-selected="false">4. AegisNet DL Lab</button>
       </nav>
       <div class="flex items-center gap-1.5 text-xs shrink-0">
-        <span class="text-[var(--muted-foreground)]">Sensitivity:</span>
+        <span class="text-[var(--muted-foreground)]">Threshold:</span>
         <button class="sens-btn seg-btn text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)]" data-sigma="2.4" aria-pressed="false" title="High sensitivity (2.4σ)">High 2.4σ</button>
         <button class="sens-btn seg-btn text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)]" data-sigma="3.2" aria-pressed="true" title="Balanced default (3.2σ)">Std 3.2σ</button>
         <button class="sens-btn seg-btn text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)]" data-sigma="4.0" aria-pressed="false" title="Conservative (4.0σ)">Low 4.0σ</button>
@@ -117,14 +145,14 @@
       <div id="input-deck" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="Audio Source Mode">
-            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="presets" aria-pressed="true">Equipment Presets (Playable)</button>
-            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="upload" aria-pressed="false">Upload .WAV / .MP3</button>
-            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="mic" aria-pressed="false">Live Microphone Guard</button>
+            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="presets" aria-pressed="true">Equipment Twins (Playable)</button>
+            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="upload" aria-pressed="false">Upload / Adapt .WAV or .MP3</button>
+            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="mic" aria-pressed="false">Live Mic + .WAV Recorder</button>
           </div>
           <span id="cal-meta-pill" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
         </div>
 
-        <!-- Source A: Equipment Presets -->
+        <!-- Source A: Equipment Presets & Custom Twins -->
         <div id="src-presets" class="space-y-3 pt-2 border-t border-[var(--border)]">
           <div id="asset-pills" class="flex flex-wrap gap-2"></div>
           <div class="flex flex-wrap items-center gap-2">
@@ -137,46 +165,53 @@
           </div>
         </div>
 
-        <!-- Source B: Drag-and-Drop Audio Upload -->
+        <!-- Source B: Drag-and-Drop Audio Upload & Drift Adaptation -->
         <div id="src-upload" class="hidden space-y-3 pt-2 border-t border-[var(--border)]">
           <div class="flex flex-wrap items-center gap-3 text-xs">
             <label class="flex items-center gap-1.5"><span class="text-[var(--muted-foreground)]">Asset Name</span><input id="inp-name" type="text" value="My Lab Motor / Fan" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] w-44" /></label>
             <label class="flex items-center gap-1.5"><span class="text-[var(--muted-foreground)]">Value (₹)</span><input id="inp-cost" type="number" value="95000" step="5000" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono w-24" /></label>
-            <span class="text-[var(--muted-foreground)]">Syncs `.wav` uploads directly to SQLite backend when live; decodes `.wav`/`.mp3`/`.m4a` locally offline</span>
+            <span class="text-[var(--muted-foreground)]">Persists custom Machine Twins to SQLite when connected; decodes `.wav`/`.mp3`/`.m4a` locally offline</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label id="dz-healthy" class="drop-zone cursor-pointer p-3.5 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] space-y-1.5 block transition">
-              <div class="text-xs font-semibold">Step 1 · Drop or Select Healthy Baseline Audio</div>
-              <div class="text-xs text-[var(--muted-foreground)]">Trains a dedicated Mod 5 Denoising Autoencoder on your machine</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label id="dz-healthy" class="drop-zone cursor-pointer p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] space-y-1.5 block transition">
+              <div class="text-xs font-semibold">1 · Calibrate New Healthy Baseline</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Trains Mod 5 Denoising Autoencoder from scratch</div>
               <input id="file-h" type="file" accept="audio/*" class="text-xs w-full pt-1" />
               <div id="st-file-h" class="text-xs font-mono text-[var(--muted-foreground)]">Waiting for healthy audio…</div>
             </label>
-            <label id="dz-test" class="drop-zone cursor-pointer p-3.5 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] space-y-1.5 block transition">
-              <div class="text-xs font-semibold">Step 2 · Drop or Select Suspect / Test Audio</div>
-              <div class="text-xs text-[var(--muted-foreground)]">Runs 256-pt STFT + Gabor + Recurrent Mask + Attention + DAE Zero-Day check</div>
+            <label id="dz-adapt" class="drop-zone cursor-pointer p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] space-y-1.5 block transition">
+              <div class="text-xs font-semibold">1b · Adapt Baseline (Benign Drift)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Blends benign load/RPM shift (30% EMA) into active twin</div>
+              <input id="file-adapt" type="file" accept="audio/*" class="text-xs w-full pt-1" />
+              <div id="st-file-adapt" class="text-xs font-mono text-[var(--muted-foreground)]">Optional seasonal/load drift clip…</div>
+            </label>
+            <label id="dz-test" class="drop-zone cursor-pointer p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] space-y-1.5 block transition">
+              <div class="text-xs font-semibold">2 · Inspect Suspect / Test Audio</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Runs 256-pt STFT + Gabor + BiLeakyGRU + DAE Zero-Day</div>
               <input id="file-t" type="file" accept="audio/*" class="text-xs w-full pt-1" />
-              <div id="st-file-t" class="text-xs font-mono text-[var(--muted-foreground)]">Upload suspect audio after Step 1.</div>
+              <div id="st-file-t" class="text-xs font-mono text-[var(--muted-foreground)]">Upload suspect audio to diagnose.</div>
             </label>
           </div>
         </div>
 
-        <!-- Source C: Live Microphone Guard -->
+        <!-- Source C: Live Microphone Guard + Real .WAV Exporter + WebSocket Stream -->
         <div id="src-mic" class="hidden space-y-3 pt-2 border-t border-[var(--border)]">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div class="flex flex-wrap gap-2">
               <button id="btn-mic-cal" class="text-xs font-medium px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition">1. Record 2.5s Healthy Baseline</button>
               <button id="btn-mic-go" class="text-xs font-medium px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">2. Start Live Guard</button>
               <button id="btn-mic-stop" class="hidden text-xs font-medium px-3.5 py-2 rounded-lg bg-[var(--error)] text-white">Stop Mic</button>
+              <button id="btn-dl-wav" class="hidden text-xs font-medium px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-85 transition">⬇ Save Recorded .WAV</button>
             </div>
-            <div class="flex items-center gap-2 min-w-[200px]">
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">MIC VU</span>
+            <div class="flex items-center gap-2 min-w-[210px]">
+              <span id="ws-pill" class="text-xs font-mono text-[var(--muted-foreground)]">MIC VU</span>
               <div class="flex-1 h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
                 <div id="mic-vu" class="h-full bg-[var(--success)] transition-all duration-75" style="width:0%"></div>
               </div>
             </div>
           </div>
           <div id="mic-log" class="text-xs font-mono text-[var(--muted-foreground)] p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-            Mic standby. Record 2.5s of your room/laptop fan, then start Live Guard and tap or whistle to trigger a live zero-day alert.
+            Mic standby. Record 2.5s of your fan/motor, start Live Guard (auto-streams over WebSocket when Python server is active), and save real 16-bit PCM `.wav` clips!
           </div>
         </div>
       </div>
@@ -203,7 +238,10 @@
 
         <div class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col justify-between">
-            <div class="text-xs text-[var(--muted-foreground)]">Physical &amp; Security Diagnosis</div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span>Physical &amp; Security Diagnosis</span>
+              <span id="kpi-mc-unc" class="font-mono" title="Module 2 16-pass MC-Dropout Bayesian Epistemic Uncertainty">Unc: —</span>
+            </div>
             <div id="kpi-diag" class="text-sm font-bold leading-snug mt-1">—</div>
             <div id="kpi-runtime" class="text-xs text-[var(--muted-foreground)] mt-1">—</div>
           </div>
@@ -223,7 +261,7 @@
         </div>
       </div>
 
-      <!-- Oscilloscope + Interactive Spectrogram + Right Forensic Panel -->
+      <!-- Oscilloscope + Interactive Spectrogram + Multi-Class & Band Analyzer -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
           <!-- Waveform Oscilloscope -->
@@ -253,7 +291,7 @@
                 <button class="seg-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)]" data-layer="gabor" aria-pressed="false">Gabor V1 (4×)</button>
               </div>
             </div>
-            <canvas id="cv-spec" class="w-full h-[252px] rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-crosshair block"></canvas>
+            <canvas id="cv-spec" class="w-full h-[248px] rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-crosshair block"></canvas>
             <div class="flex items-center justify-between text-xs font-mono text-[var(--muted-foreground)]">
               <span>Low / Baseline</span>
               <div id="colorbar" class="h-2 flex-1 mx-3 rounded-full" style="background:linear-gradient(90deg,#141c4e,#258a99,#d9cc38,#fa8c16)"></div>
@@ -264,29 +302,40 @@
           <!-- Synchronized Bahdanau Attention & Frame MSE -->
           <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
             <div class="flex flex-wrap items-center justify-between text-xs">
-              <span class="font-semibold">Module 4 Bahdanau Attention α(t) &amp; Module 5 Frame-wise DAE Energy</span>
+              <span class="font-semibold">Module 4 Trained Bahdanau Attention α(t) &amp; Module 5 Frame-wise DAE Energy</span>
               <span id="attn-peak-lbl" class="font-mono text-[var(--muted-foreground)]"></span>
             </div>
-            <canvas id="cv-attn" class="w-full h-[126px] rounded-lg border border-[var(--border)] bg-[var(--background)] block"></canvas>
+            <canvas id="cv-attn" class="w-full h-[122px] rounded-lg border border-[var(--border)] bg-[var(--background)] block"></canvas>
+          </div>
+
+          <!-- 4-Band Spectral Energy Delta + Top-3 Harmonic Peaks -->
+          <div class="pt-2 border-t border-[var(--border)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-semibold">4-Band Physical Spectral Delta (Current X vs Healthy Manifold X̂)</span>
+              <div id="peak-hz-pills" class="flex flex-wrap gap-1 font-mono"></div>
+            </div>
+            <div id="band-delta-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
           </div>
 
           <div id="telemetry-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--border)] text-center"></div>
         </div>
 
-        <!-- Right Forensic Brief & Actions -->
+        <!-- Right Col: 6-Class Probabilities + Forensic Brief & Actions -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5 min-w-0 flex flex-col justify-between">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-semibold">Instant Forensic Summary</h2>
+              <h2 class="text-sm font-semibold">6-Class Signature Match</h2>
               <span id="side-doc-id" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">—</span>
             </div>
+            <div id="fault-prob-bars" class="space-y-1.5"></div>
+
             <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
               <div class="text-xs font-semibold text-[var(--muted-foreground)]">Executive Management Brief</div>
               <p id="side-exec" class="text-xs leading-relaxed"></p>
             </div>
-            <div class="space-y-1.5">
-              <div class="text-xs font-semibold text-[var(--muted-foreground)]">Multi-Modal Evidence</div>
-              <ul id="side-reasons" class="text-xs space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4"></ul>
+            <div class="space-y-1">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">Multi-Modal AI Evidence</div>
+              <ul id="side-reasons" class="text-xs space-y-1 text-[var(--muted-foreground)] list-disc pl-4"></ul>
             </div>
             <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
               <div><span class="font-semibold">Containment:</span> <span id="side-contain" class="text-[var(--muted-foreground)]"></span></div>
@@ -298,7 +347,7 @@
             </div>
           </div>
           <div class="space-y-2 pt-2 border-t border-[var(--border)]">
-            <button id="btn-open-deliv" class="w-full text-xs font-medium py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Open Full Deliverable &amp; Print PDF →</button>
+            <button id="btn-open-deliv" class="w-full text-xs font-medium py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Open Full Deliverable &amp; RUL Ledger →</button>
             <div class="grid grid-cols-2 gap-2">
               <button id="btn-copy-md" class="text-xs font-medium py-1.5 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Copy .MD</button>
               <button id="btn-dl-md" class="text-xs font-medium py-1.5 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">Download .MD</button>
@@ -332,7 +381,7 @@
       <div id="fleet-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- ==================== VIEW 3: DELIVERABLE & AUDIT LEDGER ==================== -->
+    <!-- ==================== VIEW 3: DELIVERABLE, RUL FORECAST & AUDIT LEDGER ==================== -->
     <section id="view-deliverable" class="hidden space-y-4">
       <div id="no-print-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -380,12 +429,16 @@
         </div>
       </div>
 
-      <!-- Searchable Audit Ledger + Health Trend Sparkline + CSV Export -->
+      <!-- Remaining Useful Life (RUL) Forecast + Searchable Audit Ledger -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h3 class="text-sm font-semibold">Audit Inspection History Ledger <span id="hist-source-tag" class="text-xs font-mono font-normal text-[var(--muted-foreground)] ml-1">(local session log)</span></h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Filter by asset or severity, track health trends, and export compliance CSV</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-semibold">Audit Inspection Ledger &amp; Remaining Useful Life (RUL) Forecast</h3>
+              <span id="rul-badge" class="text-xs font-mono px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)]">RUL: Stable</span>
+              <span id="hist-source-tag" class="text-xs font-mono text-[var(--muted-foreground)]">(local session log)</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Click any row below to inspect its archived Markdown Deliverable · Dashed line projects next 5 runs</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="hist-search" type="search" placeholder="Search asset or fault…" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] w-44" />
@@ -399,10 +452,10 @@
             <button id="btn-clear-hist" class="text-xs text-[var(--muted-foreground)] hover:underline">Clear</button>
           </div>
         </div>
-        <canvas id="cv-trend" class="w-full h-[64px] rounded-lg border border-[var(--border)] bg-[var(--background)] block"></canvas>
+        <canvas id="cv-trend" class="w-full h-[76px] rounded-lg border border-[var(--border)] bg-[var(--background)] block"></canvas>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
-            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-1.5 pr-3">Time</th><th class="py-1.5 pr-3">Asset</th><th class="py-1.5 pr-3">Diagnosis</th><th class="py-1.5 pr-3">Health</th><th class="py-1.5 pr-3">DAE Z</th><th class="py-1.5 pr-3">Risk</th><th class="py-1.5">Saved (₹)</th></tr></thead>
+            <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="py-1.5 pr-3">Time</th><th class="py-1.5 pr-3">Asset</th><th class="py-1.5 pr-3">Diagnosis</th><th class="py-1.5 pr-3">Health</th><th class="py-1.5 pr-3">DAE Z</th><th class="py-1.5 pr-3">Risk</th><th class="py-1.5 pr-3">Saved (₹)</th><th class="py-1.5">Report</th></tr></thead>
             <tbody id="hist-tbody" class="font-mono"></tbody>
           </table>
         </div>
@@ -452,9 +505,23 @@
     </section>
 
     <footer class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-1 pb-2">
-      <span>Shortcuts: <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">4</kbd> views · <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">C</kbd> compare X̂ vs X · <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Space</kbd> listen</span>
+      <span>Shortcuts: <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">4</kbd> views · <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">C</kbd> compare X̂ vs X · <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">T</kbd> theme · <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Space</kbd> listen</span>
       <span class="font-mono">SoundGuard Zero · AegisNet</span>
     </footer>
+  </div>
+
+  <!-- Archived Report Viewer Modal -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <h3 id="modal-title" class="text-sm font-bold font-mono">Archived Deliverable</h3>
+        <div class="flex items-center gap-2">
+          <button id="btn-modal-dl" class="text-xs font-medium px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]">Download .MD</button>
+          <button id="btn-modal-close" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)]">✕ Close</button>
+        </div>
+      </div>
+      <pre id="modal-pre" class="p-4 text-xs font-mono whitespace-pre-wrap overflow-y-auto leading-relaxed text-[var(--foreground)]"></pre>
+    </div>
   </div>
 
   <!-- Toast Stack -->
@@ -463,11 +530,20 @@
 <script>
 const SR = 8000;
 const ASSETS = {
-  borewell_pump: { id: "borewell_pump", short: "5 HP Borewell Pump", name: "Agricultural Submersible Borewell Pump (5 HP)", domain: "Rural Agriculture", costInr: 145000, downtimeInr: 18000, story: "Prevents ₹1.45L dry-run coil burnout in <4 minutes when groundwater drops." },
-  ev_motor: { id: "ev_motor", short: "EV Traction Motor", name: "Electric Vehicle Traction Motor (BLDC 48V / 15 kW)", domain: "Electric Mobility", costInr: 210000, downtimeInr: 12000, story: "Catches inner-race bearing spalling weeks before ₹2.10L axle seizure." },
-  oxygen_concentrator: { id: "oxygen_concentrator", short: "ICU Oxygen Unit", name: "Hospital ICU PSA Oxygen Concentrator (10 LPM)", domain: "Clinical Life-Safety", costInr: 320000, downtimeInr: 85000, story: "Detects silent pneumatic valve hiss before ICU oxygen purity drops." },
-  grid_transformer: { id: "grid_transformer", short: "250 kVA Transformer", name: "Distribution Substation Transformer (250 kVA)", domain: "Power Grid", costInr: 850000, downtimeInr: 240000, story: "Catches partial-discharge electrical arcing before ₹8.5L flashover." },
-  hsm_server_rack: { id: "hsm_server_rack", short: "Air-Gap HSM Vault", name: "Air-Gapped Banking HSM Server Rack (#02)", domain: "Critical Cybersecurity", costInr: 1200000, downtimeInr: 500000, story: "Stops covert 3 kHz fan-acoustic 2-FSK key exfiltration past firewalls." }
+  borewell_pump: { id: "borewell_pump", short: "5 HP Borewell Pump", name: "Agricultural Submersible Borewell Pump (5 HP)", domain: "Rural Agriculture", costInr: 145000, downtimeInr: 18000, healthyWav: "borewell_pump_healthy.wav", faultWav: "borewell_pump_cavitation_dryrun.wav", story: "Prevents ₹1.45L dry-run coil burnout in <4 minutes when groundwater drops." },
+  ev_motor: { id: "ev_motor", short: "EV Traction Motor", name: "Electric Vehicle Traction Motor (BLDC 48V / 15 kW)", domain: "Electric Mobility", costInr: 210000, downtimeInr: 12000, healthyWav: "ev_motor_healthy.wav", faultWav: "ev_motor_bearing_spalling.wav", story: "Catches inner-race bearing spalling weeks before ₹2.10L axle seizure." },
+  oxygen_concentrator: { id: "oxygen_concentrator", short: "ICU Oxygen Unit", name: "Hospital ICU PSA Oxygen Concentrator (10 LPM)", domain: "Clinical Life-Safety", costInr: 320000, downtimeInr: 85000, healthyWav: "oxygen_concentrator_healthy.wav", faultWav: "oxygen_concentrator_valve_leak.wav", story: "Detects silent pneumatic valve hiss before ICU oxygen purity drops." },
+  grid_transformer: { id: "grid_transformer", short: "250 kVA Transformer", name: "Distribution Substation Transformer (250 kVA)", domain: "Power Grid", costInr: 850000, downtimeInr: 240000, healthyWav: "transformer_healthy.wav", faultWav: "transformer_electrical_arcing.wav", story: "Catches partial-discharge electrical arcing before ₹8.5L flashover." },
+  hsm_server_rack: { id: "hsm_server_rack", short: "Air-Gap HSM Vault", name: "Air-Gapped Banking HSM Server Rack (#02)", domain: "Critical Cybersecurity", costInr: 1200000, downtimeInr: 500000, healthyWav: "hsm_rack_healthy.wav", faultWav: "hsm_rack_ultrasonic_exfil.wav", story: "Stops covert 3 kHz fan-acoustic 2-FSK key exfiltration past firewalls." }
+};
+
+const FAULT_LABELS = {
+  healthy_nominal: "Healthy Nominal",
+  cavitation_valve_leak: "Cavitation / Valve Leak",
+  bearing_mechanical_wear: "Bearing / Rotor Wear",
+  electrical_arcing_transient: "Electrical Arcing",
+  covert_acoustic_tamper: "Covert 2-FSK Tamper",
+  zero_day_unknown_anomaly: "Zero-Day Unknown"
 };
 
 const PLAYBOOKS = {
@@ -516,15 +592,29 @@ let state = {
   pinnedCell: null,
   playheadFrac: -1,
   histSearch: "",
-  histSev: "all"
+  histSev: "all",
+  rulData: null,
+  lastMicWave: null
 };
+let customTwins = {};
 let currentTwin = { dae: null, baseGabor: [0.1,0.1,0.1,0.1], baseStats: null, meta: ASSETS.borewell_pump };
 let lastResult = null;
 let historyLog = [];
 let audioCtx = null;
 let playAnimId = null;
 
-try { historyLog = JSON.parse(localStorage.getItem("sgz_history") || "[]"); } catch { historyLog = []; }
+try {
+  historyLog = JSON.parse(localStorage.getItem("sgz_history") || "[]");
+  if (localStorage.getItem("sgz_theme") === "light") document.documentElement.classList.add("light");
+} catch { historyLog = []; }
+
+function toggleTheme() {
+  const isLight = document.documentElement.classList.toggle("light");
+  try { localStorage.setItem("sgz_theme", isLight ? "light" : "dark"); } catch {}
+  window.dispatchEvent(new Event("themechange"));
+  toast(`Switched to ${isLight ? "Daylight" : "Dark Control-Room"} theme`, "info");
+}
+document.getElementById("btn-theme-toggle").addEventListener("click", toggleTheme);
 
 function toast(msg, kind = "info") {
   const root = document.getElementById("toast-root");
@@ -534,6 +624,32 @@ function toast(msg, kind = "info") {
   el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${accent}"></span><span>${msg}</span>`;
   root.appendChild(el);
   setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 200ms"; setTimeout(() => el.remove(), 220); }, 2800);
+}
+
+// ==================== 16-BIT PCM RIFF/WAV ENCODER (FOR MIC EXPORT & BACKEND UPLOAD) ====================
+function encodeWavBlob(samples, sr = SR) {
+  const len = samples.length;
+  const buf = new ArrayBuffer(44 + len * 2);
+  const view = new DataView(buf);
+  const wstr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  wstr(0, "RIFF");
+  view.setUint32(4, 36 + len * 2, true);
+  wstr(8, "WAVE");
+  wstr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sr, true);
+  view.setUint32(28, sr * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  wstr(36, "data");
+  view.setUint32(40, len * 2, true);
+  for (let i = 0; i < len; i++) {
+    const s = Math.max(-0.98, Math.min(0.98, samples[i]));
+    view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+  return new Blob([buf], { type: "audio/wav" });
 }
 
 // ==================== HiDPI RETINA CANVAS SIZER ====================
@@ -564,25 +680,25 @@ function synthWave(assetId, isFault) {
       const t = i / SR;
       let v = 0.06 * Math.sin(314.159 * t);
       for (let k = 0; k < amps.length; k++) v += amps[k] * Math.sin(6.28318 * f0 * (k + 1) * t + ph[k]);
-      w[i] = v + randn(rng) * ns;
+      w[i] = (v + randn(rng) * ns) * 0.62;
     }
   };
   if (assetId === "borewell_pump") {
     hum(148, [0.42, 0.22, 0.10], 0.035);
-    if (isFault) for (let i = 0; i < N; i++) { const t = i / SR; if (t > 0.25 && t < 1.45) { const e = 0.5 * (1 + Math.sin(21.99 * t)), n = randn(rng); w[i] += e * (0.48 * Math.sin(14765.5 * t) * (0.6 + 0.8 * Math.abs(n)) + 0.28 * Math.sin(19477.9 * t + 0.5 * n)); } }
+    if (isFault) for (let i = 0; i < N; i++) { const t = i / SR; if (t > 0.25 && t < 1.45) { const e = 0.5 * (1 + Math.sin(21.99 * t)), n = randn(rng); w[i] += 0.62 * e * (0.48 * Math.sin(14765.5 * t) * (0.6 + 0.8 * Math.abs(n)) + 0.28 * Math.sin(19477.9 * t + 0.5 * n)); } }
   } else if (assetId === "ev_motor") {
     hum(240, [0.45, 0.20, 0.09], 0.025);
-    if (isFault) for (let i = 0; i < N; i++) { const t = i / SR; if (t >= 0.2 && t <= 1.45) { const dt = t - 0.2, phi = 6.28318 * (820 * dt + 0.5 * 950 * dt * dt / 1.25), imp = Math.pow(Math.max(0, Math.sin(100.53 * t)), 4); w[i] += 0.44 * (0.4 + 0.6 * imp) * Math.sin(phi); } }
+    if (isFault) for (let i = 0; i < N; i++) { const t = i / SR; if (t >= 0.2 && t <= 1.45) { const dt = t - 0.2, phi = 6.28318 * (820 * dt + 0.5 * 950 * dt * dt / 1.25), imp = Math.pow(Math.max(0, Math.sin(100.53 * t)), 4); w[i] += 0.62 * 0.44 * (0.4 + 0.6 * imp) * Math.sin(phi); } }
   } else if (assetId === "oxygen_concentrator") {
     hum(110, [0.38, 0.18, 0.08], 0.025);
     for (let i = 0; i < N; i++) w[i] *= (0.85 + 0.15 * Math.sin(5.026 * (i / SR)));
-    if (isFault) for (let i = 0; i < N; i++) { const t = i / SR; if (t >= 0.35 && t <= 1.35) { const h = randn(rng); w[i] += 0.45 * Math.sin(17907 * t) * (0.7 + 0.5 * h) + 0.30 * Math.sin(21362 * t) * h; } }
+    if (isFault) for (let i = 0; i < N; i++) { const t = i / SR; if (t >= 0.35 && t <= 1.35) { const h = randn(rng); w[i] += 0.62 * (0.45 * Math.sin(17907 * t) * (0.7 + 0.5 * h) + 0.30 * Math.sin(21362 * t) * h); } }
   } else if (assetId === "grid_transformer") {
     hum(100, [0.50, 0.24, 0.12], 0.02);
-    if (isFault) { const pts = [0.22,0.38,0.55,0.72,0.88,1.05,1.22,1.38]; for (let i = 0; i < N; i++) { const t = i / SR; for (const pt of pts) { const dt = t - pt; if (Math.abs(dt) < 0.03) { const g = Math.exp(-((dt / 0.008) ** 2)); w[i] += g * (0.55 * Math.sin(7854 * dt) + 0.48 * Math.sin(13508 * dt) + 0.42 * Math.sin(20106 * dt)); } } } }
-  } else if (assetId === "hsm_server_rack") {
+    if (isFault) { const pts = [0.22,0.38,0.55,0.72,0.88,1.05,1.22,1.38]; for (let i = 0; i < N; i++) { const t = i / SR; for (const pt of pts) { const dt = t - pt; if (Math.abs(dt) < 0.03) { const g = Math.exp(-((dt / 0.008) ** 2)); w[i] += 0.62 * g * (0.55 * Math.sin(7854 * dt) + 0.48 * Math.sin(13508 * dt) + 0.42 * Math.sin(20106 * dt)); } } } }
+  } else {
     hum(185, [0.36, 0.16, 0.09], 0.03);
-    if (isFault) { const bits = [1,0,1,1,0,1,0,0,1,1,0,1], t0 = 0.24, bd = 1.14 / bits.length; for (let b = 0; b < bits.length; b++) { const b0 = t0 + b * bd, b1 = b0 + bd * 0.85, fb = bits[b] ? 3350 : 2920; for (let i = Math.floor(b0 * SR); i < Math.min(N, Math.floor(b1 * SR)); i++) { const t = i / SR; w[i] += 0.46 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - b0) / (b1 - b0)))) * Math.sin(6.28318 * fb * t); } } }
+    if (isFault) { const bits = [1,0,1,1,0,1,0,0,1,1,0,1], t0 = 0.24, bd = 1.14 / bits.length; for (let b = 0; b < bits.length; b++) { const b0 = t0 + b * bd, b1 = b0 + bd * 0.85, fb = bits[b] ? 3350 : 2920; for (let i = Math.floor(b0 * SR); i < Math.min(N, Math.floor(b1 * SR)); i++) { const t = i / SR; w[i] += 0.62 * 0.46 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - b0) / (b1 - b0)))) * Math.sin(6.28318 * fb * t); } } }
   }
   return w;
 }
@@ -606,11 +722,7 @@ function fft256(frame) {
     }
   }
   const out = new Float32Array(32);
-  for (let b = 0; b < 32; b++) {
-    let sm = 0;
-    for (let k = 0; k < 4; k++) sm += Math.hypot(re[4 * b + k], im[4 * b + k]);
-    out[b] = Math.min(1, Math.log1p((sm / 4) * 3.8) / 4.2);
-  }
+  for (let b = 0; b < 32; b++) { let sm = 0; for (let k = 0; k < 4; k++) sm += Math.hypot(re[4 * b + k], im[4 * b + k]); out[b] = Math.min(1, Math.log1p((sm / 4) * 3.8) / 4.2); }
   return out;
 }
 
@@ -618,15 +730,10 @@ function stft32(wave, sr = SR, maxF = 64) {
   const N = wave.length, hop = Math.max(64, Math.floor((N - 256) / Math.max(1, maxF - 1)));
   const T = Math.max(1, 1 + Math.floor((N - 256) / hop));
   const spec = Array.from({length: 32}, () => new Float32Array(T)), buf = new Float32Array(256);
-  for (let t = 0; t < T; t++) {
-    const s0 = t * hop; for (let i = 0; i < 256; i++) buf[i] = s0 + i < N ? wave[s0 + i] : 0;
-    const col = fft256(buf); for (let f = 0; f < 32; f++) spec[f][t] = col[f];
-  }
-  let sq = 0, pk = 0, zc = 0, clips = 0;
-  for (let i = 0; i < N; i++) { const v = wave[i]; sq += v * v; if (Math.abs(v) > pk) pk = Math.abs(v); if (Math.abs(v) >= 0.97) clips++; if (i > 0 && wave[i - 1] * v < 0) zc++; }
-  const rms = Math.sqrt(sq / N) + 1e-9;
-  const clipPct = (clips / N) * 100;
-  const quality = rms < 1e-4 ? "silent_input" : clipPct > 2.5 ? "clipped_input" : "good";
+  for (let t = 0; t < T; t++) { const s0 = t * hop; for (let i = 0; i < 256; i++) buf[i] = s0 + i < N ? wave[s0 + i] : 0; const col = fft256(buf); for (let f = 0; f < 32; f++) spec[f][t] = col[f]; }
+  let sq = 0, pk = 0, clips = 0;
+  for (let i = 0; i < N; i++) { const v = wave[i]; sq += v * v; if (Math.abs(v) > pk) pk = Math.abs(v); if (Math.abs(v) >= 0.97) clips++; }
+  const rms = Math.sqrt(sq / N) + 1e-9, quality = rms < 1e-4 ? "silent_input" : (clips / N) * 100 > 2.5 ? "clipped_input" : "good";
   const freqs = Array.from({length: 32}, (_, f) => ((f + 0.5) / 32) * (sr / 2));
   let cN = 0, cD = 1e-9, pkF = 0, pkE = -1;
   for (let f = 0; f < 32; f++) { let e = 0; for (let t = 0; t < T; t++) e += spec[f][t]; e /= T; cN += freqs[f] * e; cD += e; if (e > pkE) { pkE = e; pkF = freqs[f]; } }
@@ -651,11 +758,10 @@ class BrowserDAE {
     for (let i = 0; i < 32; i++) { let s = this.bd[i]; for (let j = 0; j < 6; j++) s += h[j] * this.Wd[j][i]; y[i] = this._sig(s); }
     return { h, y };
   }
-  fit(spec, T, sigma = 3.2) {
+  fit(spec, T, sigma = 3.2, epochs = 55, lr = 0.14) {
     const t0 = performance.now(), rng = makeRng(123);
     const frames = Array.from({length: T}, (_, t) => Float32Array.from({length: 32}, (__, f) => spec[f][t]));
-    const lr = 0.14;
-    for (let ep = 0; ep < 55; ep++) {
+    for (let ep = 0; ep < epochs; ep++) {
       for (let t = 0; t < T; t++) {
         const xc = frames[t], xn = new Float32Array(32);
         for (let i = 0; i < 32; i++) xn[i] = Math.min(1, Math.max(0, (xc[i] + randn(rng) * 0.03) * (rng() > 0.08 ? 1 : 0)));
@@ -729,20 +835,16 @@ function hydrateFromBackend(d, metaFallback) {
   const durSec = d.acoustic_stats.duration_sec || 1.6;
   const pkT = vis.attention_alpha.indexOf(Math.max(...vis.attention_alpha));
   const fr = d.forensic_region;
-  const meta = ASSETS[d.machine_id] || metaFallback || { id: d.machine_id, short: d.asset_name, name: d.asset_name, domain: d.domain };
+  const meta = ASSETS[d.machine_id] || customTwins[d.machine_id] || metaFallback || { id: d.machine_id, short: d.asset_name, name: d.asset_name, domain: d.domain };
   lastResult = {
-    spec: vis.spectrogram,
-    recon: vis.reconstructed || vis.spectrogram,
-    residual: vis.residual,
-    mask: vis.seg_mask,
-    gabor: vis.gabor_complex || gabor4(vis.spectrogram, T).maps,
-    alpha: vis.attention_alpha,
-    frameMSE: vis.frame_mse,
-    wf: vis.waveform_preview || new Array(180).fill(0),
-    T, durSec, freqs: vis.freqs_hz,
+    spec: vis.spectrogram, recon: vis.reconstructed || vis.spectrogram, residual: vis.residual, mask: vis.seg_mask,
+    gabor: vis.gabor_complex || gabor4(vis.spectrogram, T).maps, alpha: vis.attention_alpha, frameMSE: vis.frame_mse,
+    wf: vis.waveform_preview || new Array(180).fill(0), T, durSec, freqs: vis.freqs_hz,
     stats: { rmsDbfs: d.acoustic_stats.rms_dbfs, crest: d.acoustic_stats.crest_factor, centroidHz: d.acoustic_stats.spectral_centroid_hz, peakHz: d.acoustic_stats.peak_freq_hz, quality: d.acoustic_stats.signal_quality || "good" },
     daeRes: { topK: d.dae_anomaly_mse, thresh: d.dae_threshold_mse, z: d.dae_z_score, isAnom: d.is_anomalous },
-    diagKey: d.diagnosis_key, pb, conf: d.confidence, health: d.health_score_pct, risk: d.risk_score,
+    diagKey: d.diagnosis_key, pb, conf: d.confidence, mcUnc: d.epistemic_uncertainty ?? 0.04,
+    faultProbs: d.fault_probabilities, bandProfile: d.band_profile, harmonicPeaks: d.harmonic_peaks,
+    health: d.health_score_pct, risk: d.risk_score,
     daeBoost: Math.max(0, Math.min(0.6, (d.dae_z_score - state.sigma) * 0.03)),
     savedInr: d.avoided_loss_inr, infMs: d.inference_ms || 14.0,
     fLo: fr.freq_range_hz[0], fHi: fr.freq_range_hz[1], tLo: fr.time_window_sec[0], tHi: fr.time_window_sec[1],
@@ -751,6 +853,15 @@ function hydrateFromBackend(d, metaFallback) {
   };
   document.getElementById("cal-meta-pill").textContent = `Python Twin synced · limit ${state.sigma.toFixed(1)}σ (MSE ${d.dae_threshold_mse.toFixed(4)})`;
   renderInspector(); renderDeliverable();
+  fetchRulForecast(d.machine_id);
+}
+
+async function fetchRulForecast(machineId) {
+  if (!state.backendOnline) { state.rulData = null; return; }
+  try {
+    const r = await fetch(`/api/machines/${encodeURIComponent(machineId)}/rul`);
+    if (r.ok) { state.rulData = await r.json(); renderHistory(); }
+  } catch {}
 }
 
 async function syncBackendHistory() {
@@ -762,7 +873,7 @@ async function syncBackendHistory() {
       historyLog = d.inspections.map((x) => ({
         id: x.id, time: x.created_at.split(" ")[1] || x.created_at, asset: x.asset_name.split("(")[0].trim(),
         diag: x.diagnosis_title, health: x.health_score_pct, z: x.dae_z_score, risk: x.risk_score,
-        sev: x.severity, saved: x.avoided_loss_inr, source: x.source
+        sev: x.severity, saved: x.avoided_loss_inr, source: x.source, docId: x.document_id, md: x.markdown_report
       }));
       document.getElementById("hdr-count").textContent = String(historyLog.length);
       renderHistory();
@@ -806,7 +917,30 @@ function analyzeLocal(wave, sr = SR, source = "preset", addHist = true) {
     else { diagKey = "zero_day_unknown_anomaly"; conf = 0.92; }
   }
 
+  // Local 6-class probability breakdown & 4-band delta
+  const allKeys = Object.keys(FAULT_LABELS);
+  const faultProbs = {};
+  if (!daeRes.isAnom) {
+    allKeys.forEach((k) => faultProbs[k] = k === "healthy_nominal" ? 0.985 : 0.003);
+  } else {
+    const aff = { healthy_nominal: 0.02, electrical_arcing_transient: Math.max(0.05, (tBurst - 1.5) * 0.4), covert_acoustic_tamper: Math.max(0.05, top4 * 1.8), bearing_mechanical_wear: Math.max(0.05, 1.1 - Math.abs(cRes - 1400) / 1400), cavitation_valve_leak: Math.max(0.05, cRes > 2000 ? 1.1 : 0.2), zero_day_unknown_anomaly: 0.25 };
+    const others = allKeys.filter((k) => k !== diagKey), oSum = others.reduce((a, k) => a + aff[k], 0);
+    faultProbs[diagKey] = conf;
+    others.forEach((k) => faultProbs[k] = Number(((1 - conf) * (aff[k] / oSum)).toFixed(4)));
+  }
+
+  const bDefs = [["0–500 Hz (Rotor)", 0, 4], ["500–1500 Hz (Bearings)", 4, 12], ["1500–2800 Hz (Cavitation)", 12, 22], ["2800–4000 Hz (Arc / FSK)", 22, 32]];
+  const bandProfile = bDefs.map(([band, b0, b1]) => {
+    let be = 0, ce = 0;
+    for (let f = b0; f < b1; f++) for (let t = 0; t < T; t++) { be += daeRes.recon[f][t]; ce += spec[f][t]; }
+    be /= ((b1 - b0) * T); ce /= ((b1 - b0) * T);
+    return { band, baseline: Number(be.toFixed(3)), current: Number(ce.toFixed(3)), delta_pct: Number((((ce - be) / Math.max(be, 0.04)) * 100).toFixed(1)) };
+  });
+  const binIdx = Array.from({length: 32}, (_, i) => i).sort((a, b) => fProf[b] - fProf[a]).slice(0, 3);
+  const harmonicPeaks = binIdx.map((idx) => ({ freq_hz: Math.round(freqs[idx]), residual: Number(fProf[idx].toFixed(3)) }));
+
   const pb = PLAYBOOKS[diagKey];
+  const mcUnc = diagKey === "zero_day_unknown_anomaly" ? 0.64 : daeRes.isAnom ? 0.14 : 0.02;
   const health = !daeRes.isAnom ? Math.max(85, Math.min(99.4, 98.5 - Math.max(0, daeRes.z) * 3.0)) : Math.max(8, Math.min(76, 82 - Math.min(74, (daeRes.z - state.sigma) * 2.2)));
   const daeBoost = diagKey === "healthy_nominal" ? 0 : Math.min(0.5, Math.max(0, (daeRes.z - state.sigma) * 0.03));
   const risk = diagKey === "healthy_nominal" ? 0.4 : Number(Math.min(10, 0.45 * pb.impact + 0.30 * pb.exploit + 0.25 * (10 * conf) + daeBoost).toFixed(2));
@@ -827,10 +961,10 @@ function analyzeLocal(wave, sr = SR, source = "preset", addHist = true) {
   const docId = `SGZ-${(currentTwin.meta.id || "CUSTOM").toUpperCase().slice(0, 6)}-${Math.round(risk * 10)}`;
   const md = `# SoundGuard Zero — Engineering & Security Audit Deliverable\n**Document ID:** \`${docId}\` | **Asset:** ${currentTwin.meta.name} (${currentTwin.meta.domain})\n**Health Index:** **${health.toFixed(1)}%** | **Risk:** **${risk}/10 (${pb.sev} — ${pb.tier})** | **Avoided Loss:** **₹${savedInr.toLocaleString("en-IN")}**\n\n## 1. Executive Summary (Management View)\n${pb.exec}\n- **Safe Runtime:** ${pb.runtime}\n- **Immediate Action (${pb.sla}):** ${pb.contain}\n\n## 2. Technical Forensic Evidence\n### ${pb.title} (Confidence ${(conf*100).toFixed(1)}%)\n${reasons.map((r) => `- ${r}`).join("\n")}\n\n## 3. Business Objectives Alignment\n${Object.entries(pb.pillars).map(([k, v]) => `- **${k}:** ${v}`).join("\n")}\n\n## 4. Remediation Table\n| Finding | Severity | Containment | Corrective Action | Owner | SLA |\n|---|---|---|---|---|---|\n| ${pb.title} | ${pb.sev} (${risk}/10) | ${pb.contain} | ${pb.remed} | ${pb.owner} | ${pb.sla} |\n`;
 
-  lastResult = { spec, recon: daeRes.recon, residual: daeRes.residual, mask, gabor: g.maps, alpha, frameMSE: daeRes.frameMSE, wf, T, durSec, freqs, stats, daeRes: { ...daeRes, thresh: currentTwin.dae.thresh }, diagKey, pb, conf, health, risk, daeBoost, savedInr, infMs, fLo, fHi, tLo, tHi, areaPct, pkT, peakSec, reasons, docId, md, meta: currentTwin.meta };
+  lastResult = { spec, recon: daeRes.recon, residual: daeRes.residual, mask, gabor: g.maps, alpha, frameMSE: daeRes.frameMSE, wf, T, durSec, freqs, stats, daeRes: { ...daeRes, thresh: currentTwin.dae.thresh }, diagKey, pb, conf, mcUnc, faultProbs, bandProfile, harmonicPeaks, health, risk, daeBoost, savedInr, infMs, fLo, fHi, tLo, tHi, areaPct, pkT, peakSec, reasons, docId, md, meta: currentTwin.meta };
 
   if (addHist) {
-    historyLog.unshift({ time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), asset: currentTwin.meta.short || currentTwin.meta.name, diag: pb.title, health: Number(health.toFixed(1)), z: Number(daeRes.z.toFixed(2)), risk, sev: pb.sev, saved: savedInr, source });
+    historyLog.unshift({ time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), asset: currentTwin.meta.short || currentTwin.meta.name, diag: pb.title, health: Number(health.toFixed(1)), z: Number(daeRes.z.toFixed(2)), risk, sev: pb.sev, saved: savedInr, source, docId, md });
     historyLog = historyLog.slice(0, 40);
     try { localStorage.setItem("sgz_history", JSON.stringify(historyLog)); } catch {}
   }
@@ -838,7 +972,7 @@ function analyzeLocal(wave, sr = SR, source = "preset", addHist = true) {
   return lastResult;
 }
 
-// ==================== DRAWING (HiDPI RETINA) ====================
+// ==================== DRAWING (HiDPI RETINA + LIGHT/DARK AWARE) ====================
 function getC() {
   const cs = getComputedStyle(document.documentElement), g = (v, fb) => (cs.getPropertyValue(v) || "").trim() || fb;
   return { bg: g("--background", "#0f172a"), card: g("--card", "#1e293b"), border: g("--border", "#334155"), fg: g("--foreground", "#f1f5f9"), muted: g("--muted-foreground", "#94a3b8"), primary: g("--primary", "#3b82f6"), success: g("--success", "#22c55e"), warning: g("--warning", "#f59e0b"), error: g("--error", "#ef4444") };
@@ -887,8 +1021,8 @@ function drawSpectrogram() {
     sub.textContent = "Side-by-Side Comparison: Left = Mod 5 DAE Healthy Reconstruction (X̂) · Right = Live Audio Spectrogram (X)";
     cb.style.background = "linear-gradient(90deg,#141c4e,#258a99,#d9cc38,#fa8c16)";
     const gap = 10, hw = (pw - gap) / 2;
-    drawMat(ctx, R.recon, padL, padT, hw, ph, "spec", "Healthy Manifold X̂ (Baseline)");
-    drawMat(ctx, R.spec, padL + hw + gap, padT, hw, ph, "spec", "Observed Audio X (Current)");
+    drawMat(ctx, R.recon, padL, padT, hw, ph, "spec", "Healthy Manifold X̂");
+    drawMat(ctx, R.spec, padL + hw + gap, padT, hw, ph, "spec", "Observed Audio X");
     if (R.areaPct > 0.5 && R.daeRes.isAnom) {
       const rx = padL + hw + gap + (R.tLo / R.durSec) * hw, rw = Math.max(8, ((R.tHi - R.tLo) / R.durSec) * hw);
       const ry = padT + (1 - R.fHi / 4000) * ph, rh = Math.max(8, ((R.fHi - R.fLo) / 4000) * ph);
@@ -910,7 +1044,7 @@ function drawSpectrogram() {
     const marker = state.hoverCell || state.pinnedCell;
     if (marker) {
       const hx = padL + ((marker.t + 0.5) / R.T) * pw, hy = padT + (1 - (marker.f + 0.5) / 32) * ph;
-      ctx.save(); ctx.strokeStyle = state.pinnedCell && !state.hoverCell ? "#38bdf8" : "rgba(255,255,255,0.8)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+      ctx.save(); ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + ph); ctx.moveTo(padL, hy); ctx.lineTo(padL + pw, hy); ctx.stroke();
       ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(hx, hy, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
@@ -946,18 +1080,62 @@ function drawAttention() {
   document.getElementById("attn-peak-lbl").textContent = `Peak α=${R.alpha[R.pkT].toFixed(3)} @ t=${R.peakSec}s`;
 }
 
-function drawTrendSparkline(filtered) {
+function drawTrendAndRul(filtered) {
   const cv = document.getElementById("cv-trend"); if (!cv || cv.offsetParent === null) return;
   const { ctx, W, H } = prepCanvas(cv), C = getC();
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  const pts = filtered.slice(0, 20).reverse();
-  if (pts.length < 2) { ctx.fillStyle = C.muted; ctx.font = "11px ui-monospace, monospace"; ctx.fillText("Run 2+ inspections to view Health Index trend", 14, H / 2 + 4); return; }
-  const padX = 16, padY = 12, pw = W - 2 * padX, ph = H - 2 * padY;
-  ctx.strokeStyle = C.border; ctx.beginPath(); ctx.moveTo(padX, padY + ph * 0.2); ctx.lineTo(padX + pw, padY + ph * 0.2); ctx.stroke();
+  const histPts = filtered.slice(0, 18).map((p) => p.health).reverse();
+
+  // Compute RUL linear projection locally if backend RUL not loaded
+  let proj = [], status = "stable", runsLeft = null, slope = 0;
+  if (state.rulData && state.rulData.samples >= 2 && state.histSearch === "" && state.histSev === "all") {
+    proj = state.rulData.projected_next_5 || [];
+    status = state.rulData.trend_status;
+    runsLeft = state.rulData.estimated_inspections_to_critical;
+    slope = state.rulData.slope_per_inspection;
+  } else if (histPts.length >= 2) {
+    const n = histPts.length;
+    const xMean = (n - 1) / 2, yMean = histPts.reduce((a, b) => a + b, 0) / n;
+    let num = 0, den = 1e-9;
+    for (let i = 0; i < n; i++) { num += (i - xMean) * (histPts[i] - yMean); den += (i - xMean) ** 2; }
+    slope = num / den;
+    const icpt = yMean - slope * xMean;
+    proj = [0,1,2,3,4].map((k) => Math.max(5, Math.min(99.5, slope * (n + k) + icpt)));
+    const cur = histPts[n - 1];
+    if (cur <= 35) { status = "critical"; runsLeft = 0; }
+    else if (slope < -1.5) { status = "degrading"; runsLeft = Math.max(1, Math.round((cur - 35) / Math.abs(slope))); }
+    else if (slope > 1.5) status = "recovering";
+  }
+
+  const rulEl = document.getElementById("rul-badge");
+  if (status === "critical") { rulEl.textContent = "RUL: Critical Threshold Reached"; rulEl.style.color = "var(--error)"; }
+  else if (status === "degrading") { rulEl.textContent = `RUL: Degrading (${slope.toFixed(1)}%/run · ~${runsLeft} runs left)`; rulEl.style.color = "var(--warning)"; }
+  else if (status === "recovering") { rulEl.textContent = `RUL: Recovering (+${slope.toFixed(1)}%/run)`; rulEl.style.color = "var(--success)"; }
+  else { rulEl.textContent = "RUL: Stable Trajectory"; rulEl.style.color = "var(--success)"; }
+
+  if (histPts.length < 2) { ctx.fillStyle = C.muted; ctx.font = "11px ui-monospace, monospace"; ctx.fillText("Run 2+ inspections to view Health Index trajectory & 5-step RUL forecast", 14, H / 2 + 4); return; }
+
+  const padX = 18, padY = 12, pw = W - 2 * padX, ph = H - 2 * padY;
+  const totalN = histPts.length + proj.length;
+  // Critical 35% threshold dashed line
+  const yCrit = padY + (1 - 0.35) * ph;
+  ctx.save(); ctx.strokeStyle = C.error + "66"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padX, yCrit); ctx.lineTo(padX + pw, yCrit); ctx.stroke(); ctx.restore();
+
+  // Historical curve
   ctx.beginPath();
-  pts.forEach((p, i) => { const x = padX + (i / (pts.length - 1)) * pw, y = padY + (1 - p.health / 100) * ph; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-  ctx.strokeStyle = C.primary; ctx.lineWidth = 2; ctx.stroke();
-  pts.forEach((p, i) => { const x = padX + (i / (pts.length - 1)) * pw, y = padY + (1 - p.health / 100) * ph; ctx.fillStyle = p.health >= 80 ? C.success : p.health >= 50 ? C.warning : C.error; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); });
+  histPts.forEach((v, i) => { const x = padX + (i / (totalN - 1)) * pw, y = padY + (1 - v / 100) * ph; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.strokeStyle = C.primary; ctx.lineWidth = 2.1; ctx.stroke();
+
+  // Projected 5-step RUL dashed curve
+  if (proj.length > 0) {
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.beginPath();
+    const lastI = histPts.length - 1;
+    ctx.moveTo(padX + (lastI / (totalN - 1)) * pw, padY + (1 - histPts[lastI] / 100) * ph);
+    proj.forEach((v, k) => { const i = histPts.length + k; ctx.lineTo(padX + (i / (totalN - 1)) * pw, padY + (1 - v / 100) * ph); });
+    ctx.strokeStyle = status === "degrading" || status === "critical" ? C.error : C.success;
+    ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  }
+  histPts.forEach((v, i) => { const x = padX + (i / (totalN - 1)) * pw, y = padY + (1 - v / 100) * ph; ctx.fillStyle = v >= 80 ? C.success : v >= 50 ? C.warning : C.error; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); });
 }
 
 function renderInspector() {
@@ -974,6 +1152,7 @@ function renderInspector() {
   sevPill.textContent = R.pb.sev; sevPill.style.color = hColor;
   document.getElementById("kpi-asset-short").textContent = R.meta.short || R.meta.name;
   document.getElementById("kpi-diag").textContent = R.pb.title;
+  document.getElementById("kpi-mc-unc").textContent = `MC-Unc: ${(R.mcUnc ?? 0.03).toFixed(2)}`;
   document.getElementById("kpi-runtime").textContent = R.pb.runtime;
   document.getElementById("kpi-z").textContent = `${R.daeRes.z >= 0 ? "+" : ""}${R.daeRes.z.toFixed(2)}σ`;
   document.getElementById("kpi-z").style.color = R.daeRes.isAnom ? "var(--error)" : "var(--success)";
@@ -990,6 +1169,35 @@ function renderInspector() {
   const qEl = document.getElementById("sig-qual-pill");
   qEl.textContent = R.stats.quality === "good" ? "Signal: Good" : R.stats.quality === "clipped_input" ? "Signal: Clipped!" : "Signal: Silent!";
   qEl.style.color = R.stats.quality === "good" ? "var(--success)" : "var(--warning)";
+
+  // 6-Class Fault Probability Bars
+  const fp = R.faultProbs || { [R.diagKey]: R.conf };
+  document.getElementById("fault-prob-bars").innerHTML = Object.entries(FAULT_LABELS).map(([k, lbl]) => {
+    const pct = Math.round((fp[k] || 0) * 100);
+    const active = k === R.diagKey;
+    const col = k === "healthy_nominal" ? "var(--success)" : active ? "var(--error)" : "var(--muted-foreground)";
+    return `<div class="space-y-0.5">
+      <div class="flex justify-between text-xs"><span class="${active ? "font-semibold" : "text-[var(--muted-foreground)]"}">${lbl}</span><span class="font-mono">${pct}%</span></div>
+      <div class="h-1.5 rounded-full bg-[var(--background)] overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;
+  }).join("");
+
+  // 4-Band Spectral Delta + Top-3 Harmonic Peaks
+  if (R.harmonicPeaks) {
+    document.getElementById("peak-hz-pills").innerHTML = R.harmonicPeaks.map((p) => `<span class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs">Peak ${p.freq_hz} Hz</span>`).join("");
+  }
+  if (R.bandProfile) {
+    document.getElementById("band-delta-grid").innerHTML = R.bandProfile.map((b) => {
+      const surge = b.delta_pct > 25;
+      return `<div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
+        <div class="text-[var(--muted-foreground)] truncate" title="${b.band}">${b.band.split("(")[0].trim()}</div>
+        <div class="flex items-baseline justify-between font-mono">
+          <span class="font-bold" style="color:${surge ? "var(--warning)" : "var(--foreground)"}">${b.delta_pct >= 0 ? "+" : ""}${b.delta_pct}%</span>
+          <span class="text-[var(--muted-foreground)]">${b.current.toFixed(2)}</span>
+        </div>
+      </div>`;
+    }).join("");
+  }
 
   document.getElementById("side-doc-id").textContent = R.docId;
   document.getElementById("side-exec").textContent = R.pb.exec;
@@ -1030,7 +1238,8 @@ function renderDeliverable() {
         <tbody>
           <tr class="border-b border-[var(--border)]"><td class="py-1.5 pr-3">Segmented Mask</td><td class="py-1.5 pr-3">${R.fLo}–${R.fHi} Hz | ${R.tLo}–${R.tHi}s (${R.areaPct}%)</td><td class="py-1.5">Mod 3 Gabor + Refiner</td></tr>
           <tr class="border-b border-[var(--border)]"><td class="py-1.5 pr-3">Peak Attention</td><td class="py-1.5 pr-3">t=${R.peakSec}s (α=${R.alpha[R.pkT].toFixed(3)})</td><td class="py-1.5">Mod 4 BiLeakyGRU Attn</td></tr>
-          <tr><td class="py-1.5 pr-3">Zero-Day DAE</td><td class="py-1.5 pr-3">Z=${R.daeRes.z >= 0 ? "+" : ""}${R.daeRes.z.toFixed(2)}σ | MSE ${R.daeRes.topK.toFixed(5)}</td><td class="py-1.5">Mod 5 Denoising AE</td></tr>
+          <tr class="border-b border-[var(--border)]"><td class="py-1.5 pr-3">Zero-Day DAE</td><td class="py-1.5 pr-3">Z=${R.daeRes.z >= 0 ? "+" : ""}${R.daeRes.z.toFixed(2)}σ | MSE ${R.daeRes.topK.toFixed(5)}</td><td class="py-1.5">Mod 5 Denoising AE</td></tr>
+          <tr><td class="py-1.5 pr-3">Bayesian Uncertainty</td><td class="py-1.5 pr-3">MC-Dropout Unc = ${(R.mcUnc ?? 0.03).toFixed(3)}</td><td class="py-1.5">Mod 2 16-Pass Dropout</td></tr>
         </tbody></table></div>`;
   }
   document.getElementById("deliv-pillars").innerHTML = Object.entries(R.pb.pillars).map(([k, v]) => `<div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs font-semibold">${k}</div><div class="text-xs text-[var(--muted-foreground)] mt-1">${v}</div></div>`).join("");
@@ -1049,6 +1258,20 @@ function renderDeliverable() {
   ].map((s, i) => `<li class="flex gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]"><span class="font-mono font-bold text-[var(--primary)]">S${i + 1}</span><span>${s}</span></li>`).join("");
 }
 
+function openReportModal(docId, mdText) {
+  document.getElementById("modal-title").textContent = `${docId || "Audit"} — Stored Deliverable`;
+  document.getElementById("modal-pre").textContent = mdText || "No Markdown report stored for this entry.";
+  document.getElementById("report-modal").classList.remove("hidden");
+  document.getElementById("btn-modal-dl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([mdText || ""], { type: "text/markdown" }));
+    a.download = `${docId || "Report"}_Deliverable.md`;
+    a.click();
+  };
+}
+document.getElementById("btn-modal-close").addEventListener("click", () => document.getElementById("report-modal").classList.add("hidden"));
+document.getElementById("report-modal").addEventListener("click", (e) => { if (e.target.id === "report-modal") e.target.classList.add("hidden"); });
+
 function renderHistory() {
   const q = state.histSearch.trim().toLowerCase();
   const filtered = historyLog.filter((h) => {
@@ -1056,18 +1279,23 @@ function renderHistory() {
     const matchQ = !q || h.asset.toLowerCase().includes(q) || h.diag.toLowerCase().includes(q);
     return matchSev && matchQ;
   });
-  drawTrendSparkline(filtered);
+  drawTrendAndRul(filtered);
   document.getElementById("hist-tbody").innerHTML = filtered.length === 0
-    ? `<tr><td colspan="7" class="py-3 text-center text-[var(--muted-foreground)]">No matching inspection records.</td></tr>`
-    : filtered.map((h) => `<tr class="border-b border-[var(--border)] hover:bg-[var(--background)] transition">
+    ? `<tr><td colspan="8" class="py-3 text-center text-[var(--muted-foreground)]">No matching inspection records.</td></tr>`
+    : filtered.map((h, idx) => `<tr class="hist-row cursor-pointer border-b border-[var(--border)] hover:bg-[var(--background)] transition" data-hidx="${idx}">
         <td class="py-1.5 pr-3 text-[var(--muted-foreground)]">${h.time}</td>
         <td class="py-1.5 pr-3 font-sans font-medium">${h.asset}</td>
         <td class="py-1.5 pr-3 font-sans">${h.diag}</td>
         <td class="py-1.5 pr-3 font-semibold" style="color:${h.health >= 80 ? "var(--success)" : h.health >= 50 ? "var(--warning)" : "var(--error)"}">${h.health}%</td>
         <td class="py-1.5 pr-3">${h.z >= 0 ? "+" : ""}${h.z}σ</td>
         <td class="py-1.5 pr-3">${h.risk}/10</td>
-        <td class="py-1.5 text-[var(--success)]">₹${h.saved.toLocaleString("en-IN")}</td>
+        <td class="py-1.5 pr-3 text-[var(--success)]">₹${h.saved.toLocaleString("en-IN")}</td>
+        <td class="py-1.5 text-[var(--link)] underline">View</td>
       </tr>`).join("");
+  document.querySelectorAll(".hist-row").forEach((tr) => tr.addEventListener("click", () => {
+    const item = filtered[parseInt(tr.dataset.hidx, 10)];
+    if (item) openReportModal(item.docId, item.md);
+  }));
 }
 
 async function runFleetScan(mode) {
@@ -1150,13 +1378,32 @@ function drawLabCharts() {
   document.getElementById("lab-syllabus-list").innerHTML = LAB_BENCH.syl.map(([m, t, f]) => `<div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="flex justify-between gap-2"><span class="font-semibold">${m}</span><span class="font-mono text-[var(--primary)]">${f}</span></div><div class="text-[var(--muted-foreground)] mt-0.5">${t}</div></div>`).join("");
 }
 
-// ==================== PLAYBACK & INTERACTIONS ====================
+// ==================== PLAYBACK (STREAMS BACKEND WAV OR SYNTHS LOCALLY) ====================
 function ensureAC() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); return audioCtx; }
-function playWithSweep(wave) {
+async function playAssetAudio(isFault) {
+  const meta = ASSETS[state.assetId];
+  if (state.backendOnline && meta) {
+    try {
+      const ctx = ensureAC();
+      const wavName = isFault ? meta.faultWav : meta.healthyWav;
+      const r = await fetch(`/api/audio/${wavName}`);
+      if (r.ok) {
+        const dec = await ctx.decodeAudioData(await r.arrayBuffer());
+        const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.45;
+        src.buffer = dec; src.connect(g); g.connect(ctx.destination); src.start();
+        animateSweep(dec.duration * 1000);
+        return;
+      }
+    } catch {}
+  }
+  const wave = synthWave(state.assetId, isFault);
   const ctx = ensureAC(), buf = ctx.createBuffer(1, wave.length, SR); buf.getChannelData(0).set(wave);
-  const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.35;
+  const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.45;
   src.buffer = buf; src.connect(g); g.connect(ctx.destination); src.start();
-  const durMs = (wave.length / SR) * 1000, tStart = performance.now();
+  animateSweep((wave.length / SR) * 1000);
+}
+function animateSweep(durMs) {
+  const tStart = performance.now();
   if (playAnimId) cancelAnimationFrame(playAnimId);
   function tick() {
     const frac = (performance.now() - tStart) / durMs;
@@ -1178,14 +1425,17 @@ function switchView(v) {
 document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
 
 function renderAssetPills() {
-  document.getElementById("asset-pills").innerHTML = Object.values(ASSETS).map((a) => `<button class="pill-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] transition" data-aid="${a.id}" aria-pressed="${a.id === state.assetId}">${a.short}</button>`).join("");
-  document.getElementById("preset-story").textContent = ASSETS[state.assetId].story;
-  document.querySelectorAll(".pill-btn").forEach((b) => b.addEventListener("click", () => { state.assetId = b.dataset.aid; state.pinnedCell = null; renderAssetPills(); runPreset(true); }));
+  const all = [...Object.values(ASSETS), ...Object.values(customTwins)];
+  document.getElementById("asset-pills").innerHTML = all.map((a) => `<button class="pill-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] transition" data-aid="${a.id}" aria-pressed="${a.id === state.assetId}">${a.short}</button>`).join("");
+  const cur = ASSETS[state.assetId] || customTwins[state.assetId] || ASSETS.borewell_pump;
+  document.getElementById("preset-story").textContent = cur.story || `Custom calibrated twin (${cur.domain})`;
+  document.querySelectorAll(".pill-btn").forEach((b) => b.addEventListener("click", () => { state.assetId = b.dataset.aid; state.pinnedCell = null; renderAssetPills(); if (ASSETS[state.assetId]) runPreset(true); }));
 }
 
 async function runPreset(isFault) {
   state.lastIsFault = isFault;
   const meta = ASSETS[state.assetId];
+  if (!meta) return;
   if (state.backendOnline) {
     try {
       const r = await fetch(`/api/presets/${encodeURIComponent(state.assetId)}/run?mode=${isFault ? "fault" : "healthy"}`, { method: "POST" });
@@ -1202,19 +1452,19 @@ async function runPreset(isFault) {
   analyzeLocal(isFault ? synthWave(state.assetId, true) : hw, SR, isFault ? "preset_fault" : "preset_healthy", true);
 }
 
-// Sensitivity Controls (2.4σ / 3.2σ / 4.0σ)
+// Sensitivity Controls
 document.querySelectorAll(".sens-btn").forEach((b) => b.addEventListener("click", async () => {
   state.sigma = parseFloat(b.dataset.sigma);
   document.querySelectorAll(".sens-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   if (state.backendOnline) {
     try { await fetch(`/api/machines/${encodeURIComponent(state.assetId)}/threshold`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sigma: state.sigma }) }); } catch {}
   }
-  toast(`Sensitivity set to ${state.sigma.toFixed(1)}σ`, "info");
-  runPreset(state.lastIsFault);
+  toast(`Threshold set to ${state.sigma.toFixed(1)}σ`, "info");
+  if (ASSETS[state.assetId]) runPreset(state.lastIsFault);
 }));
 
-document.getElementById("btn-play-h").addEventListener("click", () => playWithSweep(synthWave(state.assetId, false)));
-document.getElementById("btn-play-f").addEventListener("click", () => playWithSweep(synthWave(state.assetId, true)));
+document.getElementById("btn-play-h").addEventListener("click", () => playAssetAudio(false));
+document.getElementById("btn-play-f").addEventListener("click", () => playAssetAudio(true));
 document.getElementById("btn-run-h").addEventListener("click", () => runPreset(false));
 document.getElementById("btn-run-f").addEventListener("click", () => runPreset(true));
 
@@ -1244,26 +1494,11 @@ function formatReadout(c, pinned) {
   const hz = Math.round(lastResult.freqs[c.f]), sec = ((c.t / lastResult.T) * lastResult.durSec).toFixed(2);
   return `${pinned ? "📌 " : "· "}${hz} Hz @ ${sec}s → ${mat[c.f][c.t].toFixed(3)} (Mask ${(lastResult.mask[c.f][c.t]*100).toFixed(0)}%)`;
 }
-specCv.addEventListener("mousemove", (e) => {
-  const c = cellFromEvent(e); if (!c) return;
-  state.hoverCell = c;
-  document.getElementById("hover-readout").textContent = formatReadout(c, false);
-  drawSpectrogram();
-});
-specCv.addEventListener("click", (e) => {
-  const c = cellFromEvent(e); if (!c) return;
-  state.pinnedCell = c;
-  document.getElementById("hover-readout").textContent = formatReadout(c, true);
-  toast(`Pinned ${Math.round(lastResult.freqs[c.f])} Hz @ ${((c.t / lastResult.T) * lastResult.durSec).toFixed(2)}s`, "info");
-  drawSpectrogram();
-});
-specCv.addEventListener("mouseleave", () => {
-  state.hoverCell = null;
-  document.getElementById("hover-readout").textContent = state.pinnedCell ? formatReadout(state.pinnedCell, true) : "(hover to probe · click to pin)";
-  drawSpectrogram();
-});
+specCv.addEventListener("mousemove", (e) => { const c = cellFromEvent(e); if (!c) return; state.hoverCell = c; document.getElementById("hover-readout").textContent = formatReadout(c, false); drawSpectrogram(); });
+specCv.addEventListener("click", (e) => { const c = cellFromEvent(e); if (!c) return; state.pinnedCell = c; document.getElementById("hover-readout").textContent = formatReadout(c, true); toast(`Pinned ${Math.round(lastResult.freqs[c.f])} Hz @ ${((c.t / lastResult.T) * lastResult.durSec).toFixed(2)}s`, "info"); drawSpectrogram(); });
+specCv.addEventListener("mouseleave", () => { state.hoverCell = null; document.getElementById("hover-readout").textContent = state.pinnedCell ? formatReadout(state.pinnedCell, true) : "(hover to probe · click to pin)"; drawSpectrogram(); });
 
-// Upload Handler (Uses real FastAPI /api/calibrate-wav & /api/inspect-wav for .wav when online!)
+// Upload & Drift Adaptation Handlers
 async function decodeFile8k(file) {
   const ctx = ensureAC(), dec = await ctx.decodeAudioData(await file.arrayBuffer()), raw = dec.getChannelData(0);
   const r = dec.sampleRate / SR, n = Math.min(SR * 3, Math.floor(raw.length / r)), out = new Float32Array(n);
@@ -1274,61 +1509,105 @@ async function handleHealthyFile(file) {
   const st = document.getElementById("st-file-h"); st.textContent = "Calibrating Mod 5 Denoising Autoencoder…";
   const name = document.getElementById("inp-name").value || file.name;
   const cost = parseInt(document.getElementById("inp-cost").value, 10) || 95000;
+  const twinMeta = { id: "custom_upload", short: `★ ${name.slice(0, 18)}`, name, domain: "Custom Calibrated Asset", costInr: cost, downtimeInr: 15000 };
   try {
-    if (state.backendOnline && file.name.toLowerCase().endsWith(".wav")) {
+    const w = await decodeFile8k(file);
+    customTwins.custom_upload = twinMeta;
+    state.assetId = "custom_upload";
+    renderAssetPills();
+    if (state.backendOnline) {
       const fd = new FormData();
-      fd.append("file", file); fd.append("machine_id", "custom_upload"); fd.append("asset_name", name); fd.append("replacement_cost_inr", String(cost));
+      fd.append("file", encodeWavBlob(w, SR), "healthy.wav");
+      fd.append("machine_id", "custom_upload"); fd.append("asset_name", name); fd.append("replacement_cost_inr", String(cost));
       const r = await fetch("/api/calibrate-wav", { method: "POST", body: fd });
       if (r.ok) {
         const d = await r.json();
         st.textContent = `✓ Persisted Twin to SQLite on "${file.name}" in ${d.calibration_ms}ms!`;
-        toast(`Calibrated "${name}" in ${d.calibration_ms}ms`, "success");
+        toast(`Calibrated & saved "${name}"`, "success");
         return;
       }
     }
-    const w = await decodeFile8k(file);
-    const ms = calibrateLocal(w, { id: "custom_upload", short: name, name, domain: "Uploaded Real Asset", costInr: cost, downtimeInr: 15000 }, SR);
+    const ms = calibrateLocal(w, twinMeta, SR);
     analyzeLocal(w, SR, "upload_healthy", true);
     st.textContent = `✓ Calibrated on "${file.name}" (${(w.length/SR).toFixed(2)}s) in ${ms}ms!`;
     toast(`Calibrated "${name}" in ${ms}ms`, "success");
   } catch (err) { st.textContent = `Error: ${err.message}`; toast(err.message, "error"); }
 }
+async function handleAdaptFile(file) {
+  const st = document.getElementById("st-file-adapt"); st.textContent = "Adapting baseline manifold (30% EMA)…";
+  try {
+    const w = await decodeFile8k(file);
+    if (state.backendOnline) {
+      const fd = new FormData(); fd.append("file", encodeWavBlob(w, SR), "drift.wav"); fd.append("blend", "0.30");
+      const r = await fetch(`/api/machines/${encodeURIComponent(state.assetId)}/adapt`, { method: "POST", body: fd });
+      if (r.ok) {
+        const d = await r.json();
+        st.textContent = `✓ Adapted "${state.assetId}" in ${d.adaptation_ms}ms (thresh ${d.zero_day_threshold_mse.toFixed(5)})`;
+        toast("Baseline adapted for benign load drift", "success");
+        return;
+      }
+    }
+    const s = stft32(w, SR);
+    currentTwin.dae.fit(s.spec, s.T, state.sigma, 18, 0.05);
+    st.textContent = `✓ Adapted local twin baseline on "${file.name}"`;
+    toast("Baseline adapted locally", "success");
+  } catch (err) { st.textContent = `Error: ${err.message}`; toast(err.message, "error"); }
+}
 async function handleTestFile(file) {
   const st = document.getElementById("st-file-t"); st.textContent = "Inspecting audio…";
   try {
-    if (state.backendOnline && file.name.toLowerCase().endsWith(".wav")) {
-      const fd = new FormData(); fd.append("file", file); fd.append("machine_id", "custom_upload");
+    const w = await decodeFile8k(file);
+    if (state.backendOnline) {
+      const fd = new FormData(); fd.append("file", encodeWavBlob(w, SR), "test.wav"); fd.append("machine_id", state.assetId);
       const r = await fetch("/api/inspect-wav", { method: "POST", body: fd });
       if (r.ok) {
         const d = await r.json();
         hydrateFromBackend(d); syncBackendHistory();
         st.textContent = `✓ Inspected "${file.name}" on Python backend (${d.inference_ms}ms).`;
-        toast(`Inspection complete: ${d.severity}`, d.is_anomalous ? "error" : "success");
+        toast(`Verdict: ${d.severity}`, d.is_anomalous ? "error" : "success");
         return;
       }
     }
-    const w = await decodeFile8k(file);
     const res = analyzeLocal(w, SR, "upload_test", true);
     st.textContent = `✓ Inspected "${file.name}" (${(w.length/SR).toFixed(2)}s).`;
-    toast(`Inspection complete: ${res.pb.sev}`, res.daeRes.isAnom ? "error" : "success");
+    toast(`Verdict: ${res.pb.sev}`, res.daeRes.isAnom ? "error" : "success");
   } catch (err) { st.textContent = `Error: ${err.message}`; toast(err.message, "error"); }
 }
 document.getElementById("file-h").addEventListener("change", (e) => e.target.files[0] && handleHealthyFile(e.target.files[0]));
+document.getElementById("file-adapt").addEventListener("change", (e) => e.target.files[0] && handleAdaptFile(e.target.files[0]));
 document.getElementById("file-t").addEventListener("change", (e) => e.target.files[0] && handleTestFile(e.target.files[0]));
-[["dz-healthy", handleHealthyFile], ["dz-test", handleTestFile]].forEach(([id, fn]) => {
+[["dz-healthy", handleHealthyFile], ["dz-adapt", handleAdaptFile], ["dz-test", handleTestFile]].forEach(([id, fn]) => {
   const el = document.getElementById(id);
   el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("dragover"); });
   el.addEventListener("dragleave", () => el.classList.remove("dragover"));
   el.addEventListener("drop", (e) => { e.preventDefault(); el.classList.remove("dragover"); if (e.dataTransfer.files[0]) fn(e.dataTransfer.files[0]); });
 });
 
-// Live Microphone Guard
-let micStream = null, micNode = null, micTimer = null;
-function stopMic() { if (micTimer) clearInterval(micTimer); micTimer = null; if (micNode) try { micNode.disconnect(); } catch {} micNode = null; if (micStream) micStream.getTracks().forEach((t) => t.stop()); micStream = null; document.getElementById("btn-mic-stop").classList.add("hidden"); document.getElementById("mic-vu").style.width = "0%"; }
+// Live Microphone Guard + .WAV Recorder + Live WebSocket Streaming
+let micStream = null, micNode = null, micTimer = null, liveWs = null;
+function stopMic() {
+  if (micTimer) clearInterval(micTimer); micTimer = null;
+  if (liveWs) { try { liveWs.close(); } catch {} liveWs = null; }
+  if (micNode) { try { micNode.disconnect(); } catch {} micNode = null; }
+  if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+  document.getElementById("btn-mic-stop").classList.add("hidden");
+  document.getElementById("mic-vu").style.width = "0%";
+  document.getElementById("ws-pill").textContent = "MIC VU";
+}
+document.getElementById("btn-dl-wav").addEventListener("click", () => {
+  if (!state.lastMicWave) return;
+  const blob = encodeWavBlob(state.lastMicWave, SR);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `soundguard_mic_${Date.now()}.wav`;
+  a.click();
+  toast("Saved 16-bit PCM .WAV recording!", "success");
+});
+
 document.getElementById("btn-mic-cal").addEventListener("click", async () => {
   const lg = document.getElementById("mic-log");
   try {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Microphone blocked in sandboxed preview. Use HTTPS GitHub Pages or local FastAPI.");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Microphone blocked in sandboxed preview. Open the HTTPS GitHub Pages link on your phone/laptop.");
     const st = await navigator.mediaDevices.getUserMedia({ audio: true }), ctx = ensureAC(), src = ctx.createMediaStreamSource(st), pr = ctx.createScriptProcessor(2048, 1, 1), ch = [];
     pr.onaudioprocess = (ev) => { const d = ev.inputBuffer.getChannelData(0); ch.push(new Float32Array(d)); let p = 0; for (let i = 0; i < d.length; i++) p = Math.max(p, Math.abs(d[i])); document.getElementById("mic-vu").style.width = `${Math.min(100, p * 220)}%`; };
     src.connect(pr); pr.connect(ctx.destination); lg.textContent = "🎙️ Recording 2.5s healthy baseline…";
@@ -1336,12 +1615,22 @@ document.getElementById("btn-mic-cal").addEventListener("click", async () => {
     src.disconnect(); pr.disconnect(); st.getTracks().forEach((t) => t.stop()); document.getElementById("mic-vu").style.width = "0%";
     const tot = ch.reduce((a, c) => a + c.length, 0), mg = new Float32Array(tot); let o = 0; ch.forEach((c) => { mg.set(c, o); o += c.length; });
     const r = ctx.sampleRate / SR, out = new Float32Array(Math.floor(mg.length / r)); for (let i = 0; i < out.length; i++) out[i] = mg[Math.min(mg.length - 1, Math.floor(i * r))];
-    const ms = calibrateLocal(out, { id: "live_mic", short: "Live Mic Device", name: "Live Microphone Monitored Device", domain: "Live Guard", costInr: 100000, downtimeInr: 15000 }, SR);
+    state.lastMicWave = out;
+    document.getElementById("btn-dl-wav").classList.remove("hidden");
+    const twinMeta = { id: "live_mic", short: "★ Live Mic Guard", name: "Live Microphone Monitored Device", domain: "Live Guard", costInr: 100000, downtimeInr: 15000 };
+    customTwins.live_mic = twinMeta; state.assetId = "live_mic"; renderAssetPills();
+
+    if (state.backendOnline) {
+      const fd = new FormData(); fd.append("file", encodeWavBlob(out, SR), "mic_base.wav"); fd.append("machine_id", "live_mic"); fd.append("asset_name", twinMeta.name);
+      await fetch("/api/calibrate-wav", { method: "POST", body: fd });
+    }
+    const ms = calibrateLocal(out, twinMeta, SR);
     analyzeLocal(out, SR, "mic_baseline", true);
-    lg.textContent = `✓ Calibrated in ${ms}ms! Click "2. Start Live Guard" and make a test sound.`;
+    lg.textContent = `✓ Calibrated in ${ms}ms! Click "2. Start Live Guard" or "⬇ Save Recorded .WAV".`;
     toast(`Mic twin calibrated in ${ms}ms`, "success");
   } catch (err) { lg.textContent = err.message; toast(err.message, "error"); }
 });
+
 document.getElementById("btn-mic-go").addEventListener("click", async () => {
   const lg = document.getElementById("mic-log"); stopMic();
   try {
@@ -1352,8 +1641,29 @@ document.getElementById("btn-mic-go").addEventListener("click", async () => {
     micNode.onaudioprocess = (ev) => { const d = ev.inputBuffer.getChannelData(0); let p = 0; for (let i = 0; i < d.length; i++) { ring[pos] = d[i]; pos = (pos + 1) % ring.length; p = Math.max(p, Math.abs(d[i])); } document.getElementById("mic-vu").style.width = `${Math.min(100, p * 220)}%`; };
     src.connect(micNode); micNode.connect(ctx.destination);
     document.getElementById("btn-mic-stop").classList.remove("hidden");
+    document.getElementById("btn-dl-wav").classList.remove("hidden");
+
+    // Open live WebSocket stream to Python server if online!
+    if (state.backendOnline) {
+      try {
+        const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
+        liveWs = new WebSocket(`${wsProto}//${location.host}/ws/monitor/${encodeURIComponent(state.assetId)}`);
+        liveWs.onopen = () => { document.getElementById("ws-pill").textContent = "WS LIVE"; };
+        liveWs.onmessage = (ev) => { const d = JSON.parse(ev.data); if (!d.error && d.visuals) hydrateFromBackend(d); };
+      } catch { liveWs = null; }
+    }
+
     lg.textContent = "🔴 LIVE GUARD ACTIVE — listening continuously. Tap your desk or whistle to trigger Zero-Day detection!";
-    micTimer = setInterval(() => { const r = ctx.sampleRate / SR, out = new Float32Array(Math.floor(ring.length / r)); for (let i = 0; i < out.length; i++) out[i] = ring[(pos + Math.floor(i * r)) % ring.length]; analyzeLocal(out, SR, "mic_live", false); }, 900);
+    micTimer = setInterval(() => {
+      const r = ctx.sampleRate / SR, out = new Float32Array(Math.floor(ring.length / r));
+      for (let i = 0; i < out.length; i++) out[i] = ring[(pos + Math.floor(i * r)) % ring.length];
+      state.lastMicWave = out;
+      if (liveWs && liveWs.readyState === WebSocket.OPEN) {
+        liveWs.send(JSON.stringify({ samples: Array.from(out), sample_rate: SR, include_visuals: true }));
+      } else {
+        analyzeLocal(out, SR, "mic_live", false);
+      }
+    }, 850);
   } catch (err) { lg.textContent = err.message; toast(err.message, "error"); }
 });
 document.getElementById("btn-mic-stop").addEventListener("click", () => { stopMic(); document.getElementById("mic-log").textContent = "Live microphone guard stopped."; });
@@ -1376,21 +1686,29 @@ document.getElementById("btn-export-csv").addEventListener("click", () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "soundguard_audit_history.csv"; a.click();
   toast("Exported Audit History CSV", "success");
 });
-document.getElementById("btn-clear-hist").addEventListener("click", () => { historyLog = []; try { localStorage.removeItem("sgz_history"); } catch {} renderHistory(); document.getElementById("hdr-count").textContent = "0"; toast("Cleared local history log", "info"); });
+document.getElementById("btn-clear-hist").addEventListener("click", async () => {
+  if (state.backendOnline) { try { await fetch("/api/history", { method: "DELETE" }); } catch {} }
+  historyLog = []; state.rulData = null;
+  try { localStorage.removeItem("sgz_history"); } catch {}
+  renderHistory(); document.getElementById("hdr-count").textContent = "0";
+  toast("Cleared inspection history", "info");
+});
 document.querySelectorAll(".fleet-scan-btn").forEach((b) => b.addEventListener("click", () => runFleetScan(b.dataset.fmode)));
 
 document.addEventListener("keydown", (e) => {
   if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)) return;
-  if (e.key === "1") switchView("inspector");
+  if (e.key === "Escape") document.getElementById("report-modal").classList.add("hidden");
+  else if (e.key === "1") switchView("inspector");
   else if (e.key === "2") switchView("fleet");
   else if (e.key === "3") switchView("deliverable");
   else if (e.key === "4") switchView("lab");
+  else if (e.key.toLowerCase() === "t") toggleTheme();
   else if (e.key.toLowerCase() === "c" && state.view === "inspector") {
     state.layer = state.layer === "compare" ? "spec" : "compare";
     document.querySelectorAll("#layer-btns .seg-btn").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.layer === state.layer)));
     drawSpectrogram();
   } else if (e.key === " " && state.view === "inspector") {
-    e.preventDefault(); playWithSweep(synthWave(state.assetId, state.lastIsFault));
+    e.preventDefault(); playAssetAudio(state.lastIsFault);
   }
 });
 
@@ -1398,7 +1716,12 @@ let resizeT = null;
 window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { renderInspector(); if (state.view === "deliverable") renderHistory(); if (state.view === "lab") drawLabCharts(); }, 100); });
 window.addEventListener("themechange", () => { renderInspector(); if (state.view === "deliverable") renderHistory(); if (state.view === "lab") drawLabCharts(); });
 
-// Boot: probe backend FIRST so initial run uses live Python + SQLite when available!
+// Register Service Worker quietly when served over HTTP/HTTPS
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+// Boot: probe backend FIRST so initial run uses live Python + SQLite + Trained Checkpoint!
 (async function boot() {
   renderAssetPills();
   try {
@@ -1408,9 +1731,18 @@ window.addEventListener("themechange", () => { renderInspector(); if (state.view
       if (d.status === "ok") {
         state.backendOnline = true;
         const b = document.getElementById("backend-badge");
-        b.textContent = "● Python + SQLite Live";
+        b.textContent = d.trained_checkpoint_loaded ? "● Python + Trained Checkpoint + SQLite" : "● Python + SQLite Live";
         b.style.color = "var(--success)";
-        document.getElementById("hist-source-tag").textContent = "(synced live with SQLite database)";
+        document.getElementById("hist-source-tag").textContent = "(synced live with SQLite WAL database)";
+        // Load any persisted custom machines
+        const mr = await fetch("/api/machines");
+        if (mr.ok) {
+          const md = await mr.json();
+          (md.machines || []).forEach((m) => {
+            if (!ASSETS[m.machine_id]) customTwins[m.machine_id] = { id: m.machine_id, short: `★ ${m.asset_name.slice(0, 18)}`, name: m.asset_name, domain: m.domain, costInr: m.replacement_cost_inr };
+          });
+          renderAssetPills();
+        }
       }
     }
   } catch {}

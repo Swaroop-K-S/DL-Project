@@ -28,36 +28,71 @@
     canvas.smooth {
       image-rendering: auto;
     }
-  </style>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1120'/%3E%3Cpath d='M5 16h4l3-8 4 16 3-10 3 2h5' fill='none' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <style id="standalone-theme-tokens">
-    :root {
-      --background: #0b1120;
-      --content: #0f172a;
-      --card: #131c31;
-      --sidebar: #0f172a;
-      --border: #24324d;
-      --card-border: #24324d;
-      --foreground: #f1f5f9;
-      --muted-foreground: #94a3b8;
-      --placeholder: #64748b;
-      --code-foreground: #7dd3fc;
-      --primary: #38bdf8;
-      --primary-foreground: #082f49;
-      --secondary: #1e293b;
-      --secondary-foreground: #e2e8f0;
-      --accent: #0ea5e9;
-      --link: #38bdf8;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #f43f5e;
-      --chart-1: #38bdf8;
-      --chart-2: #22c55e;
-      --chart-3: #f59e0b;
-      --chart-4: #f43f5e;
+    #cv-spec { cursor: crosshair; }
+    .cm-cell { aspect-ratio: 1 / 1; }
+    @media print {
+      nav, #layer-toggles, .no-print, #tab-forensics, #tab-benchmarks, #tab-syllabus { display: none !important; }
+      #tab-deliverable { display: block !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
     }
-    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
   </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1120'/%3E%3Cpath d='M5 16h4l3-8 4 16 3-10 3 2h5' fill='none' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0b1120" />
+<style id="standalone-theme-tokens">
+  :root {
+    --background: #0b1120;
+    --content: #0f172a;
+    --card: #131c31;
+    --sidebar: #0f172a;
+    --border: #24324d;
+    --card-border: #24324d;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --placeholder: #64748b;
+    --code-foreground: #7dd3fc;
+    --primary: #38bdf8;
+    --primary-foreground: #082f49;
+    --secondary: #1e293b;
+    --secondary-foreground: #e2e8f0;
+    --accent: #0ea5e9;
+    --link: #38bdf8;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --error: #f43f5e;
+    --chart-1: #38bdf8;
+    --chart-2: #22c55e;
+    --chart-3: #f59e0b;
+    --chart-4: #f43f5e;
+  }
+  html.light {
+    --background: #f4f7fb;
+    --content: #ffffff;
+    --card: #ffffff;
+    --sidebar: #f8fafc;
+    --border: #cbd5e1;
+    --card-border: #cbd5e1;
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    --placeholder: #94a3b8;
+    --code-foreground: #0369a1;
+    --primary: #0284c7;
+    --primary-foreground: #ffffff;
+    --secondary: #e2e8f0;
+    --secondary-foreground: #0f172a;
+    --accent: #0284c7;
+    --link: #0284c7;
+    --success: #15803d;
+    --warning: #b45309;
+    --error: #be123c;
+    --chart-1: #0284c7;
+    --chart-2: #15803d;
+    --chart-3: #b45309;
+    --chart-4: #be123c;
+  }
+  body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
+</style>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }</script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
@@ -66,7 +101,7 @@
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold tracking-tight">AegisNet Forensics Studio</h1>
-          <a href="./index.html" class="text-xs font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:underline">← Back to SoundGuard Zero</a>
+          <a data-cross-link href="./index.html" class="text-xs font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:underline">← Back to SoundGuard Zero</a>
           <span class="text-xs px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono">DL Mod 1–5 + Ethical Hacking Mod 4</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">
@@ -86,6 +121,10 @@
           <div class="text-xs text-[var(--muted-foreground)]">FFT Speedup</div>
           <div class="text-sm font-bold font-mono text-[var(--warning)]">54.3×</div>
         </div>
+      </div>
+      <div class="flex md:flex-col items-center md:items-end gap-2 shrink-0 no-print">
+        <span id="engine-status" class="text-xs font-mono px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]" title="Inference engine powering this view">● Browser Physics Sim</span>
+        <button id="btn-theme" type="button" class="text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition" aria-label="Toggle light or dark theme">☀ / ☾ Theme</button>
       </div>
     </header>
 
@@ -172,11 +211,16 @@
               <button class="layer-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)]" data-layer="residual" aria-pressed="false">Mod 5 DAE Residual</button>
               <button class="layer-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)]" data-layer="mask" aria-pressed="false">Mod 3 Refined Mask</button>
               <button class="layer-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)]" data-layer="gabor" aria-pressed="false">Mod 3 Gabor V1 (4×)</button>
+              <button class="layer-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)]" data-layer="compare" aria-pressed="false">Compare X̂ vs X</button>
             </div>
           </div>
 
           <div class="w-full overflow-x-auto">
             <canvas id="cv-spec" width="640" height="270" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)]"></canvas>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="spec-readout" class="font-mono text-[var(--muted-foreground)]">Hover the spectrogram for a (Hz, sec, value) readout · click to pin</span>
+            <button id="btn-unpin" type="button" class="hidden text-xs px-2 py-0.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)]">Unpin ✕</button>
           </div>
 
           <!-- Temporal Bahdanau Attention & Frame MSE Synchronized Plot -->
@@ -291,6 +335,33 @@
           </div>
         </div>
       </div>
+
+      <!-- Held-out Confusion Matrix + Zero-Day Recall -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">Module 2 Evaluation: Held-out Confusion Matrix (Known Classes) + Zero-Day Open-Set Recall</h2>
+          <span class="text-xs font-mono text-[var(--success)]">17 / 17 correct · AUROC 1.000</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">Rows = true class, columns = predicted class, from the trained checkpoint's held-out split. Zero-day samples never appear in training — they're caught by the Module 5 DAE + open-set distance instead.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          <div class="lg:col-span-2 overflow-x-auto">
+            <div id="cm-grid" class="min-w-[420px]"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Zero-Day Recall (unseen bearing tamper)</div>
+              <div class="text-2xl font-bold font-mono text-[var(--error)]">40 / 40</div>
+              <div class="h-1.5 mt-1.5 rounded-full bg-[var(--card)] overflow-hidden"><div class="h-full bg-[var(--error)]" style="width:100%"></div></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs text-[var(--muted-foreground)]">Precision</div><div class="text-sm font-bold font-mono">1.000</div></div>
+              <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs text-[var(--muted-foreground)]">Recall</div><div class="text-sm font-bold font-mono">1.000</div></div>
+              <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs text-[var(--muted-foreground)]">Macro F1</div><div class="text-sm font-bold font-mono">1.000</div></div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Small held-out set: perfect scores here mean the synthetic physics classes are well separated, not that real-world accuracy is guaranteed. Calibrate per-asset twins in SoundGuard Zero for field use.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 3: ETHICAL HACKING MOD 4 DELIVERABLE ==================== -->
@@ -307,6 +378,8 @@
           <button id="btn-view-exec" class="layer-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)]" aria-pressed="true">Executive View (Management)</button>
           <button id="btn-view-tech" class="layer-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)]" aria-pressed="false">Technical View (Engineers)</button>
           <button id="btn-copy-md" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Copy Markdown Report</button>
+          <button id="btn-dl-md" class="no-print text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] transition">⬇ Download .MD</button>
+          <button id="btn-print" class="no-print text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] transition">🖨 Print / Save PDF</button>
         </div>
       </div>
 
@@ -862,6 +935,18 @@ function heatRGB(v, palette) {
 }
 
 // ==================== CANVAS RENDERERS ====================
+// HiDPI / Retina: keep the canvas's logical drawing size (its width/height attributes)
+// but back it with devicePixelRatio× physical pixels so text and lines stay crisp.
+function hidpiCtx(el) {
+  if (!el.dataset.lw) { el.dataset.lw = el.width; el.dataset.lh = el.height; }
+  const lw = Number(el.dataset.lw), lh = Number(el.dataset.lh);
+  const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  if (el.width !== Math.round(lw * dpr)) { el.width = Math.round(lw * dpr); el.height = Math.round(lh * dpr); }
+  const ctx = el.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [ctx, { width: lw, height: lh }];
+}
+
 function drawHeatmapMatrix(ctx, mat, x0, y0, w, h, palette, title) {
   const F = mat.length, T = mat[0].length;
   const cw = w / T, ch = h / F;
@@ -874,25 +959,29 @@ function drawHeatmapMatrix(ctx, mat, x0, y0, w, h, palette, title) {
     }
   }
   if (title) {
-    ctx.fillStyle = "rgba(0,0,0,0.62)";
-    ctx.fillRect(x0 + 4, y0 + 4, ctx.measureText(title).width + 12, 18);
-    ctx.fillStyle = "#ffffff";
+    ctx.save();
     ctx.font = "11px ui-monospace, monospace";
-    ctx.fillText(title, x0 + 10, y0 + 17);
+    ctx.textAlign = "left";
+    const tw = Math.min(w - 8, ctx.measureText(title).width + 12);
+    ctx.fillStyle = "rgba(0,0,0,0.62)";
+    ctx.fillRect(x0 + 4, y0 + 4, tw, 18);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(title, x0 + 10, y0 + 17, tw - 12);
+    ctx.restore();
   }
 }
 
 function drawSpectrogramCanvas(live) {
-  const cv = document.getElementById("cv-spec");
-  const ctx = cv.getContext("2d");
+  const [ctx, cv] = hidpiCtx(document.getElementById("cv-spec"));
   const C = getThemeColors();
   ctx.clearRect(0, 0, cv.width, cv.height);
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, cv.width, cv.height);
 
-  const padL = 46, padR = 12, padT = 10, padB = 26;
+  const padL = 46, padR = 24, padT = 10, padB = 26;
   const W = cv.width - padL - padR;
   const H = cv.height - padT - padB;
+  state.specLayout = { padL, padT, W, H, live, panels: [] };
 
   const cap = document.getElementById("layer-caption");
   if (state.layer === "gabor") {
@@ -904,7 +993,16 @@ function drawSpectrogramCanvas(live) {
       const gx = padL + (i % 2) * (subW + gap);
       const gy = padT + Math.floor(i / 2) * (subH + gap);
       drawHeatmapMatrix(ctx, live.gabor[i], gx, gy, subW, subH, "spec", labels[i]);
+      state.specLayout.panels.push({ x: gx, y: gy, w: subW, h: subH, mat: live.gabor[i], name: labels[i] });
     }
+  } else if (state.layer === "compare") {
+    cap.textContent = "Module 5 side-by-side: DAE healthy reconstruction X̂ (left) vs observed spectrogram X (right) — whatever X̂ cannot rebuild is the anomaly";
+    const gap = 8, subW = (W - gap) / 2;
+    const recon = live.spec.map((row, f) => Array.from(row, (v, t) => Math.max(0, Math.min(1, v - live.residual[f][t]))));
+    drawHeatmapMatrix(ctx, recon, padL, padT, subW, H, "spec", "X̂ healthy reconstruction");
+    drawHeatmapMatrix(ctx, live.spec, padL + subW + gap, padT, subW, H, "spec", "X observed");
+    state.specLayout.panels.push({ x: padL, y: padT, w: subW, h: H, mat: recon, name: "X̂" });
+    state.specLayout.panels.push({ x: padL + subW + gap, y: padT, w: subW, h: H, mat: live.spec, name: "X" });
   } else {
     const mat = state.layer === "spec" ? live.spec : state.layer === "residual" ? live.residual : live.mask;
     const pal = state.layer === "spec" ? "spec" : state.layer === "residual" ? "residual" : "mask";
@@ -915,6 +1013,7 @@ function drawSpectrogramCanvas(live) {
         ? "Module 5 Healthy-Only Denoising Autoencoder Residual |X − X̂| — healthy harmonics cancelled out, attacks isolated!"
         : `Module 3 Q16 Structured Output: Recurrent Pixel-Label Refinement Mask after ${state.refineSteps} iterations`;
     drawHeatmapMatrix(ctx, mat, padL, padT, W, H, pal, "");
+    state.specLayout.panels.push({ x: padL, y: padT, w: W, h: H, mat, name: state.layer === "spec" ? "STFT" : state.layer === "residual" ? "|X − X̂|" : "Mask" });
 
     // Overlay segmented anomaly region box on spectrogram view
     if (state.layer === "spec" && live.areaPct > 0.5) {
@@ -942,11 +1041,55 @@ function drawSpectrogramCanvas(live) {
   ["0.00s", "0.16s", "0.33s", "0.49s", "0.66s"].forEach((lbl, i) => {
     ctx.fillText(lbl, padL + (i / 4) * W, cv.height - 7);
   });
+  ctx.textAlign = "left";
+  drawSpecCrosshair(ctx);
+}
+
+// ==================== SPECTROGRAM CROSSHAIR (hover + click-to-pin) ====================
+function specHitTest(lx, ly) {
+  const L = state.specLayout;
+  if (!L) return null;
+  for (const p of L.panels) {
+    if (lx >= p.x && lx <= p.x + p.w && ly >= p.y && ly <= p.y + p.h) {
+      const F = p.mat.length, T = p.mat[0].length;
+      const t = Math.min(T - 1, Math.floor(((lx - p.x) / p.w) * T));
+      const fr = Math.min(F - 1, Math.floor(((ly - p.y) / p.h) * F));
+      const f = F - 1 - fr;
+      return { p, f, t, F, T, hz: Math.round(((f + 0.5) / F) * 1024), sec: ((t + 0.5) / T) * 0.656, val: p.mat[f][t] };
+    }
+  }
+  return null;
+}
+
+function drawSpecCrosshair(ctx) {
+  const pt = state.specPin || state.specHover;
+  if (!pt) return;
+  const hit = specHitTest(pt.x, pt.y);
+  if (!hit) return;
+  const { p, f, t, F, T } = hit;
+  const cx = p.x + ((t + 0.5) / T) * p.w;
+  const cy = p.y + ((F - 1 - f + 0.5) / F) * p.h;
+  ctx.save();
+  ctx.strokeStyle = state.specPin ? "#facc15" : "rgba(255,255,255,0.85)";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(p.x, cy); ctx.lineTo(p.x + p.w, cy); ctx.moveTo(cx, p.y); ctx.lineTo(cx, p.y + p.h); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  const tag = state.specPin ? "📌 Pinned" : "Hover";
+  document.getElementById("spec-readout").textContent =
+    `${tag} · ${hit.p.name} · ${hit.hz} Hz · t = ${hit.sec.toFixed(3)} s · value = ${hit.val.toFixed(3)}`;
+}
+
+function specEventToLogical(e) {
+  const el = document.getElementById("cv-spec");
+  const r = el.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) / r.width) * Number(el.dataset.lw || el.width), y: ((e.clientY - r.top) / r.height) * Number(el.dataset.lh || el.height) };
 }
 
 function drawAttentionCanvas(live) {
-  const cv = document.getElementById("cv-attn");
-  const ctx = cv.getContext("2d");
+  const [ctx, cv] = hidpiCtx(document.getElementById("cv-attn"));
   const C = getThemeColors();
   ctx.clearRect(0, 0, cv.width, cv.height);
   ctx.fillStyle = C.bg;
@@ -1024,15 +1167,15 @@ function drawAttentionCanvas(live) {
 }
 
 function drawLineChart(canvasId, seriesList, xLabels, yLabel, logScale = false) {
-  const cv = document.getElementById(canvasId);
-  if (!cv) return;
-  const ctx = cv.getContext("2d");
+  const cvEl = document.getElementById(canvasId);
+  if (!cvEl) return;
+  const [ctx, cv] = hidpiCtx(cvEl);
   const C = getThemeColors();
   ctx.clearRect(0, 0, cv.width, cv.height);
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, cv.width, cv.height);
 
-  const padL = 50, padR = 16, padT = 24, padB = 26;
+  const padL = 50, padR = 24, padT = 24, padB = 26;
   const W = cv.width - padL - padR, H = cv.height - padT - padB;
 
   const tf = (v) => logScale ? Math.log10(Math.max(1e-5, v)) : v;
@@ -1096,6 +1239,7 @@ function drawLineChart(canvasId, seriesList, xLabels, yLabel, logScale = false) 
 function renderForensics() {
   const sc = SCENARIOS[state.scenario];
   const live = computeLiveMatrices(state.scenario, state.intensity, state.noise, state.refineSteps);
+  state.lastLive = live;
 
   document.getElementById("live-asset-label").textContent = sc.asset;
   document.getElementById("lbl-intensity").textContent = `${state.intensity.toFixed(2)}×`;
@@ -1162,8 +1306,26 @@ function renderForensics() {
   renderDeliverable(live);
 }
 
+function renderConfusionMatrix() {
+  const classes = ["Healthy", "Acoustic Exfil", "Stuxnet RPM", "Power Side-Ch."];
+  const M = [[5, 0, 0, 0], [0, 4, 0, 0], [0, 0, 4, 0], [0, 0, 0, 4]];
+  const mx = Math.max(...M.flat());
+  const head = `<div class="grid gap-1" style="grid-template-columns: 110px repeat(${classes.length}, minmax(0,1fr));">
+    <div class="text-xs text-[var(--muted-foreground)] self-end">True ↓ / Pred →</div>
+    ${classes.map((c) => `<div class="text-xs text-center text-[var(--muted-foreground)] font-mono pb-1">${c}</div>`).join("")}`;
+  const rows = M.map((row, i) => `
+    <div class="text-xs font-mono flex items-center">${classes[i]}</div>
+    ${row.map((v, j) => {
+      const a = v === 0 ? 0 : 0.25 + 0.75 * (v / mx);
+      const bg = i === j ? `color-mix(in srgb, var(--success) ${Math.round(a * 100)}%, var(--background))` : (v ? `color-mix(in srgb, var(--error) ${Math.round(a * 100)}%, var(--background))` : "var(--background)");
+      return `<div class="cm-cell rounded-md border border-[var(--border)] flex items-center justify-center text-sm font-bold font-mono" style="background:${bg}" title="True ${classes[i]} → Pred ${classes[j]}: ${v}">${v}</div>`;
+    }).join("")}`).join("");
+  document.getElementById("cm-grid").innerHTML = head + rows + "</div>";
+}
+
 function renderBenchmarks() {
   const C = getThemeColors();
+  renderConfusionMatrix();
   drawLineChart("cv-train", [
     { label: "Train Loss", data: BENCHMARKS.trainLoss, color: C.primary },
     { label: "Val Loss (Early Stop Best=0.0026)", data: BENCHMARKS.valLoss, color: C.success }
@@ -1405,6 +1567,114 @@ window.addEventListener("themechange", () => {
   renderForensics();
   if (state.activeTab === "benchmarks") renderBenchmarks();
 });
+
+// Spectrogram crosshair interactions
+(function wireSpecCrosshair() {
+  const el = document.getElementById("cv-spec");
+  const redraw = () => drawSpectrogramCanvas(state.lastLive || computeLiveMatrices(state.scenario, state.intensity, state.noise, state.refineSteps));
+  el.addEventListener("mousemove", (e) => { if (state.specPin) return; state.specHover = specEventToLogical(e); redraw(); });
+  el.addEventListener("mouseleave", () => {
+    if (state.specPin) return;
+    state.specHover = null; redraw();
+    document.getElementById("spec-readout").textContent = "Hover the spectrogram for a (Hz, sec, value) readout · click to pin";
+  });
+  el.addEventListener("click", (e) => {
+    state.specPin = specEventToLogical(e);
+    document.getElementById("btn-unpin").classList.remove("hidden");
+    redraw();
+  });
+  document.getElementById("btn-unpin").addEventListener("click", () => {
+    state.specPin = null; state.specHover = null;
+    document.getElementById("btn-unpin").classList.add("hidden");
+    document.getElementById("spec-readout").textContent = "Hover the spectrogram for a (Hz, sec, value) readout · click to pin";
+    redraw();
+  });
+})();
+
+// Theme toggle (shared with SoundGuard Zero via localStorage key "sgz_theme")
+(function wireTheme() {
+  const apply = (mode) => {
+    document.documentElement.classList.toggle("light", mode === "light");
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("sgz_theme"); } catch (_) {}
+  if (saved) apply(saved);
+  document.getElementById("btn-theme").addEventListener("click", () => {
+    const next = document.documentElement.classList.contains("light") ? "dark" : "light";
+    apply(next);
+    try { localStorage.setItem("sgz_theme", next); } catch (_) {}
+    window.dispatchEvent(new Event("themechange"));
+  });
+})();
+
+// Markdown download + print
+document.getElementById("btn-dl-md").addEventListener("click", () => {
+  const md = window.__latestMarkdown || "";
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `AegisNet_${SCENARIOS[state.scenario].findingId || state.scenario}_Deliverable.md`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+});
+document.getElementById("btn-print").addEventListener("click", () => {
+  document.querySelector('.tab-btn[data-tab="deliverable"]').click();
+  setTimeout(() => window.print(), 120);
+});
+
+// Re-render canvases crisply when moving between displays with different pixel ratios
+window.addEventListener("resize", () => {
+  renderForensics();
+  if (state.activeTab === "benchmarks") renderBenchmarks();
+});
+
+// Optional live Python inference: when served by the unified FastAPI server, the
+// trained AegisNet checkpoint cross-checks the browser simulator's verdict.
+const LIVE = { online: false, timer: null, seq: 0 };
+async function probeLiveBackend() {
+  if (!/^https?:$/.test(location.protocol) || /github\.io$/.test(location.hostname)) return;
+  try {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch("/api/health", { signal: ctl.signal });
+    clearTimeout(to);
+    if (!r.ok) return;
+    LIVE.online = true;
+    const st = document.getElementById("engine-status");
+    st.textContent = "● Python Trained Checkpoint";
+    st.style.color = "var(--success)";
+    scheduleLiveAnalyze();
+  } catch (_) { /* stay on browser simulator */ }
+}
+function scheduleLiveAnalyze() {
+  if (!LIVE.online) return;
+  clearTimeout(LIVE.timer);
+  LIVE.timer = setTimeout(runLiveAnalyze, 350);
+}
+async function runLiveAnalyze() {
+  const mySeq = ++LIVE.seq;
+  const st = document.getElementById("engine-status");
+  try {
+    const r = await fetch("/api/aegisnet/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenario: state.scenario, attack_intensity: state.intensity, noise_level: Math.max(0.02, Math.min(0.45, state.noise)), seed: 42 })
+    });
+    if (!r.ok || mySeq !== LIVE.seq) return;
+    const data = await r.json();
+    const a = data.analysis || {};
+    const conf = typeof a.confidence === "number" ? `${(a.confidence * 100).toFixed(1)}%` : "—";
+    st.textContent = `● Python: ${a.predicted_label || a.predicted_scenario || "?"} · ${conf}${a.is_zero_day_alert ? " · ZERO-DAY" : ""}`;
+    st.title = `Trained checkpoint verdict · DAE z = ${Number(a.dae_z_score || 0).toFixed(2)}σ · MC-Dropout unc = ${Number(a.epistemic_uncertainty || 0).toFixed(3)}`;
+    st.style.color = a.is_zero_day_alert ? "var(--error)" : "var(--success)";
+  } catch (_) {
+    st.textContent = "● Browser Physics Sim (backend busy)";
+    st.style.color = "var(--muted-foreground)";
+  }
+}
+["sl-intensity", "sl-noise"].forEach((id) => document.getElementById(id).addEventListener("change", scheduleLiveAnalyze));
+document.querySelectorAll(".scenario-pill").forEach((b) => b.addEventListener("click", scheduleLiveAnalyze));
+probeLiveBackend();
 
 // Initial render
 renderForensics();

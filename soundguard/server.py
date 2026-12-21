@@ -94,6 +94,8 @@ def get_store_and_engine() -> tuple[SoundGuardStore, SoundGuardEngine]:
 
 STANDALONE_THEME_CSS = """
 <link rel="icon" href="/favicon.ico" type="image/svg+xml" />
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0b1120" />
 <style id="standalone-theme-tokens">
   :root {
     --background: #0b1120;
@@ -120,6 +122,31 @@ STANDALONE_THEME_CSS = """
     --chart-3: #f59e0b;
     --chart-4: #f43f5e;
   }
+  html.light {
+    --background: #f4f7fb;
+    --content: #ffffff;
+    --card: #ffffff;
+    --sidebar: #f8fafc;
+    --border: #cbd5e1;
+    --card-border: #cbd5e1;
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    --placeholder: #94a3b8;
+    --code-foreground: #0369a1;
+    --primary: #0284c7;
+    --primary-foreground: #ffffff;
+    --secondary: #e2e8f0;
+    --secondary-foreground: #0f172a;
+    --accent: #0284c7;
+    --link: #0284c7;
+    --success: #15803d;
+    --warning: #b45309;
+    --error: #be123c;
+    --chart-1: #0284c7;
+    --chart-2: #15803d;
+    --chart-3: #b45309;
+    --chart-4: #be123c;
+  }
   body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
 </style>
 """
@@ -142,7 +169,37 @@ def favicon() -> HTMLResponse:
     return HTMLResponse(content=svg, media_type="image/svg+xml")
 
 
+@app.get("/manifest.json")
+def pwa_manifest() -> Dict[str, object]:
+    manifest_path = APP_HTML_PATH.parent / "manifest.json"
+    if manifest_path.exists():
+        return json.loads(manifest_path.read_text(encoding="utf-8"))
+    return {
+        "name": "SoundGuard Zero — Acoustic Forensics & AegisNet",
+        "short_name": "SoundGuard",
+        "start_url": "./",
+        "display": "standalone",
+        "background_color": "#0b1120",
+        "theme_color": "#0b1120",
+        "description": "Zero-shot real-world acoustic fault & cyber-physical tamper guard.",
+    }
+
+
+@app.get("/sw.js", response_class=PlainTextResponse)
+def service_worker() -> PlainTextResponse:
+    sw_path = APP_HTML_PATH.parent / "sw.js"
+    if sw_path.exists():
+        sw_js = sw_path.read_text(encoding="utf-8")
+    else:
+        sw_js = (
+            "self.addEventListener('install',()=>self.skipWaiting());\n"
+            "self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\n"
+        )
+    return PlainTextResponse(content=sw_js, media_type="application/javascript")
+
+
 @app.get("/", response_class=HTMLResponse)
+@app.get("/index.html", response_class=HTMLResponse, include_in_schema=False)
 def index() -> HTMLResponse:
     if APP_HTML_PATH.exists():
         return HTMLResponse(_inject_standalone_theme(APP_HTML_PATH.read_text(encoding="utf-8")))
@@ -150,6 +207,7 @@ def index() -> HTMLResponse:
 
 
 @app.get("/studio", response_class=HTMLResponse)
+@app.get("/studio.html", response_class=HTMLResponse, include_in_schema=False)
 def studio_ui() -> HTMLResponse:
     if STUDIO_HTML_PATH.exists():
         return HTMLResponse(_inject_standalone_theme(STUDIO_HTML_PATH.read_text(encoding="utf-8")))
@@ -162,7 +220,8 @@ def health() -> Dict[str, object]:
     return {
         "status": "ok",
         "stage": "dev",
-        "persistence": "sqlite+npz",
+        "persistence": "sqlite_wal+npz",
+        "trained_checkpoint_loaded": eng.uses_trained_checkpoint,
         "calibrated_machines": list(eng.twins.keys()),
         "total_inspections": len(store.list_history(limit=1000)),
     }
@@ -400,12 +459,45 @@ async def download_report(
     return str(res["deliverable"]["markdown_report"])
 
 
+@app.get("/api/machines/{machine_id}/rul")
+def machine_rul_forecast(machine_id: str) -> Dict[str, object]:
+    store, eng = get_store_and_engine()
+    if machine_id not in eng.twins:
+        raise HTTPException(status_code=404, detail=f"Machine '{machine_id}' not found.")
+    return store.forecast_rul(machine_id=machine_id)
+
+
+@app.post("/api/machines/{machine_id}/adapt")
+async def adapt_machine_baseline(
+    machine_id: str,
+    file: UploadFile = File(...),
+    blend: float = Form(default=0.30),
+) -> Dict[str, object]:
+    raw = await file.read()
+    if len(raw) < 64:
+        raise HTTPException(status_code=400, detail="Uploaded WAV file is too small.")
+    _, eng = get_store_and_engine()
+    if machine_id not in eng.twins:
+        raise HTTPException(status_code=404, detail=f"Machine '{machine_id}' not calibrated.")
+    try:
+        return eng.adapt_baseline(machine_id=machine_id, benign_wav_bytes=raw, blend=blend)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Failed to adapt baseline: {exc}") from exc
+
+
+@app.delete("/api/history")
+def clear_inspection_history(machine_id: Optional[str] = Query(default=None)) -> Dict[str, object]:
+    store, _ = get_store_and_engine()
+    deleted_rows = store.clear_history(machine_id=machine_id)
+    return {"cleared": True, "deleted_rows": deleted_rows}
+
+
 @app.websocket("/ws/monitor/{machine_id}")
 async def ws_live_monitor(websocket: WebSocket, machine_id: str) -> None:
     """
     Real-Time WebSocket Monitoring Endpoint:
-    Accepts JSON payloads `{ "samples": [float, ...], "sample_rate": 8000 }` from the browser
-    microphone ring buffer and streams back sub-50ms AegisNet diagnostic frames!
+    Accepts JSON payloads `{ "samples": [float, ...], "sample_rate": 8000, "include_visuals": bool }`
+    from the browser microphone ring buffer and streams back sub-20ms AegisNet diagnostic frames!
     """
     await websocket.accept()
     _, eng = get_store_and_engine()
@@ -419,22 +511,41 @@ async def ws_live_monitor(websocket: WebSocket, machine_id: str) -> None:
             payload = json.loads(msg)
             samples = np.asarray(payload.get("samples", []), dtype=np.float64)
             sr = int(payload.get("sample_rate", TARGET_SR))
+            inc_vis = bool(payload.get("include_visuals", False))
             if len(samples) < 512:
                 await websocket.send_json({"error": "Need at least 512 PCM samples per frame."})
                 continue
             res = eng.inspect_waveform(machine_id=machine_id, waveform=samples, sr=sr, source="ws_live", log_to_store=False)
-            await websocket.send_json({
+            frame_out: Dict[str, object] = {
                 "machine_id": machine_id,
+                "asset_name": res["asset_name"],
+                "domain": res["domain"],
                 "health_score_pct": res["health_score_pct"],
                 "dae_z_score": res["dae_z_score"],
+                "dae_anomaly_mse": res["dae_anomaly_mse"],
+                "dae_threshold_mse": res["dae_threshold_mse"],
                 "is_anomalous": res["is_anomalous"],
                 "diagnosis_key": res["diagnosis_key"],
                 "diagnosis_title": res["diagnosis_title"],
+                "confidence": res["confidence"],
+                "epistemic_uncertainty": res["epistemic_uncertainty"],
+                "fault_probabilities": res["fault_probabilities"],
+                "band_profile": res["band_profile"],
+                "harmonic_peaks": res["harmonic_peaks"],
                 "risk_score": res["risk_score"],
                 "severity": res["severity"],
+                "priority_tier": res["priority_tier"],
+                "safe_runtime": res["safe_runtime"],
+                "avoided_loss_inr": res["avoided_loss_inr"],
                 "inference_ms": res["inference_ms"],
+                "acoustic_stats": res["acoustic_stats"],
+                "diagnostic_reasons": res["diagnostic_reasons"],
                 "forensic_region": res["forensic_region"],
-            })
+                "deliverable": res["deliverable"],
+            }
+            if inc_vis:
+                frame_out["visuals"] = res["visuals"]
+            await websocket.send_json(frame_out)
     except WebSocketDisconnect:
         return
 
@@ -448,3 +559,23 @@ def aegisnet_metrics() -> Dict[str, object]:
 @app.get("/api/aegisnet/syllabus-map")
 def aegisnet_syllabus() -> Dict[str, object]:
     return {"modules": SYLLABUS_MAP}
+
+
+@app.get("/api/aegisnet/scenarios")
+def aegisnet_scenarios() -> Dict[str, object]:
+    from aegisnet.physics_sim import SCENARIO_META, SCENARIO_NAMES
+    return {"scenarios": [{"id": name, **SCENARIO_META[name]} for name in SCENARIO_NAMES.values()]}
+
+
+@app.post("/api/aegisnet/analyze")
+def aegisnet_analyze_live(req: Dict[str, object]) -> Dict[str, object]:
+    from aegisnet.api import AnalyzeRequest, analyze as _run_aegisnet_analyze
+    parsed = AnalyzeRequest(**req)
+    return _run_aegisnet_analyze(parsed)
+
+
+@app.post("/api/aegisnet/deliverable/export", response_class=PlainTextResponse)
+def aegisnet_export_live(req: Dict[str, object]) -> str:
+    from aegisnet.api import AnalyzeRequest, export_deliverable as _run_aegisnet_export
+    parsed = AnalyzeRequest(**req)
+    return _run_aegisnet_export(parsed)

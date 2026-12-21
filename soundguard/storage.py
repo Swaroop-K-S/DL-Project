@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import sqlite3
+import threading
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -21,22 +22,26 @@ from aegisnet.sequence_models import DenoisingAutoencoder
 
 
 class SoundGuardStore:
-    """Thread-safe lightweight SQLite + NPZ persistence for SoundGuard Zero."""
+    """Thread-safe WAL-enabled SQLite + NPZ persistence for SoundGuard Zero."""
 
     def __init__(self, db_path: Path, twins_dir: Path):
         self.db_path = db_path
         self.twins_dir = twins_dir
+        self._lock = threading.RLock()
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.twins_dir.mkdir(parents=True, exist_ok=True)
         self._init_schema()
 
     def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(str(self.db_path))
+        conn = sqlite3.connect(str(self.db_path), timeout=5.0)
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        conn.execute("PRAGMA busy_timeout=5000;")
         return conn
 
     def _init_schema(self) -> None:
-        with self._connect() as conn:
+        with self._lock, self._connect() as conn:
             conn.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS machines (
@@ -70,6 +75,11 @@ class SoundGuardStore:
                     document_id TEXT NOT NULL,
                     markdown_report TEXT NOT NULL
                 );
+
+                CREATE INDEX IF NOT EXISTS idx_inspections_machine_id
+                    ON inspections(machine_id, id DESC);
+                CREATE INDEX IF NOT EXISTS idx_inspections_severity
+                    ON inspections(severity, id DESC);
                 """
             )
 
@@ -396,3 +406,78 @@ class SoundGuardStore:
                 r["inference_ms"], r["document_id"],
             ])
         return buf.getvalue()
+
+    def clear_history(self, machine_id: Optional[str] = None) -> int:
+        with self._lock, self._connect() as conn:
+            if machine_id:
+                cur = conn.execute("DELETE FROM inspections WHERE machine_id = ?", (machine_id,))
+            else:
+                cur = conn.execute("DELETE FROM inspections")
+            return int(cur.rowcount)
+
+    def forecast_rul(self, machine_id: str, critical_health_pct: float = 35.0) -> Dict[str, object]:
+        """
+        Forecasts Remaining Useful Life (RUL) from historical Health Index trajectory in SQLite
+        using least-squares trend regression over the most recent inspections.
+        """
+        rows = self.list_history(limit=24, machine_id=machine_id)
+        chron = list(reversed(rows))
+        n = len(chron)
+        if n == 0:
+            return {
+                "machine_id": machine_id,
+                "samples": 0,
+                "current_health_pct": None,
+                "slope_per_inspection": 0.0,
+                "trend_status": "insufficient_data",
+                "estimated_inspections_to_critical": None,
+                "projected_next_5": [],
+                "history_health": [],
+            }
+
+        y = np.array([float(r["health_score_pct"]) for r in chron], dtype=np.float64)
+        cur_h = float(y[-1])
+        if n < 2:
+            return {
+                "machine_id": machine_id,
+                "samples": 1,
+                "current_health_pct": round(cur_h, 1),
+                "slope_per_inspection": 0.0,
+                "trend_status": "critical" if cur_h <= critical_health_pct else "stable",
+                "estimated_inspections_to_critical": 0 if cur_h <= critical_health_pct else None,
+                "projected_next_5": [round(cur_h, 1)] * 5,
+                "history_health": [round(float(v), 1) for v in y],
+            }
+
+        x = np.arange(n, dtype=np.float64)
+        # Weight recent observations higher for responsive degradation tracking
+        weights = np.linspace(0.5, 1.5, n)
+        slope, intercept = np.polyfit(x, y, 1, w=weights)
+        slope_f = float(slope)
+
+        if cur_h <= critical_health_pct:
+            status = "critical"
+            runs_left: Optional[int] = 0
+        elif slope_f < -1.5:
+            status = "degrading"
+            runs_left = max(1, int(round((cur_h - critical_health_pct) / abs(slope_f))))
+        elif slope_f > 1.5:
+            status = "recovering"
+            runs_left = None
+        else:
+            status = "stable"
+            runs_left = None
+
+        next_x = np.arange(n, n + 5, dtype=np.float64)
+        proj = np.clip(slope * next_x + intercept, 5.0, 99.5)
+
+        return {
+            "machine_id": machine_id,
+            "samples": n,
+            "current_health_pct": round(cur_h, 1),
+            "slope_per_inspection": round(slope_f, 2),
+            "trend_status": status,
+            "estimated_inspections_to_critical": runs_left,
+            "projected_next_5": [round(float(v), 1) for v in proj],
+            "history_health": [round(float(v), 1) for v in y],
+        }
