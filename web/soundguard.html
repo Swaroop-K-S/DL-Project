@@ -456,7 +456,7 @@ let historyLog = [];
 let audioCtx = null;
 let playAnimId = null;
 
-try { historyLog = JSON.parse(localStorage.getItem("sgz_history_v2") || "[]"); } catch { historyLog = []; }
+try { historyLog = JSON.parse(localStorage.getItem("sgz_history") || "[]"); } catch { historyLog = []; }
 
 // ==================== REAL 8kHz SYNTH + IN-BROWSER FFT / GABOR / REFINER / DAE ====================
 function makeRng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -1125,7 +1125,7 @@ const dlMd = () => { if (!lastResult) return; const a = document.createElement("
 document.getElementById("btn-copy-md").addEventListener("click", (e) => copyMd(e.target));
 document.getElementById("btn-dl-md").addEventListener("click", dlMd);
 document.getElementById("btn-d-dl").addEventListener("click", dlMd);
-document.getElementById("btn-clear-hist").addEventListener("click", () => { historyLog = []; try { localStorage.removeItem("sgz_history_v2"); } catch {} renderHistory(); document.getElementById("hdr-count").textContent = "0"; });
+document.getElementById("btn-clear-hist").addEventListener("click", () => { historyLog = []; try { localStorage.removeItem("sgz_history"); } catch {} renderHistory(); document.getElementById("hdr-count").textContent = "0"; });
 document.querySelectorAll(".fleet-scan-btn").forEach((b) => b.addEventListener("click", () => runFleetScan(b.dataset.fmode)));
 
 window.addEventListener("themechange", () => { renderInspector(); if (state.view === "lab") drawLabCharts(); });
