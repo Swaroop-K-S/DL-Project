@@ -174,10 +174,36 @@ def list_presets() -> Dict[str, object]:
     return {"assets": [{"id": aid, **meta} for aid, meta in REAL_WORLD_ASSETS.items()]}
 
 
+import time as _time
+from fastapi import Request
+from pydantic import BaseModel, Field
+
+
+class ThresholdUpdate(BaseModel):
+    sigma: float = Field(default=3.2, ge=1.8, le=5.5, description="Standard-deviation anomaly cutoff multiplier")
+
+
+@app.middleware("http")
+async def add_process_time_header(request: Request, call_next):
+    t0 = _time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (_time.perf_counter() - t0) * 1000.0
+    response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    return response
+
+
 @app.get("/api/machines")
 def list_machines() -> Dict[str, object]:
     store, _ = get_store_and_engine()
     return {"machines": store.list_machines_meta()}
+
+
+@app.patch("/api/machines/{machine_id}/threshold")
+def update_machine_threshold(machine_id: str, body: ThresholdUpdate) -> Dict[str, object]:
+    _, eng = get_store_and_engine()
+    if machine_id not in eng.twins:
+        raise HTTPException(status_code=404, detail=f"Machine '{machine_id}' not found.")
+    return eng.set_sensitivity(machine_id=machine_id, sigma=body.sigma)
 
 
 @app.delete("/api/machines/{machine_id}")
@@ -192,6 +218,12 @@ def delete_machine(machine_id: str) -> Dict[str, object]:
     return {"deleted": True, "machine_id": machine_id}
 
 
+@app.get("/api/analytics")
+def get_analytics() -> Dict[str, object]:
+    store, _ = get_store_and_engine()
+    return store.get_analytics()
+
+
 @app.get("/api/history")
 def inspection_history(
     limit: int = Query(default=25, ge=1, le=200),
@@ -200,6 +232,39 @@ def inspection_history(
     store, _ = get_store_and_engine()
     rows = store.list_history(limit=limit, machine_id=machine_id)
     return {"count": len(rows), "inspections": rows}
+
+
+@app.get("/api/history/export.csv", response_class=PlainTextResponse)
+def export_history_csv(limit: int = Query(default=200, ge=1, le=1000)) -> PlainTextResponse:
+    store, _ = get_store_and_engine()
+    csv_text = store.export_history_csv(limit=limit)
+    return PlainTextResponse(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="soundguard_audit_history.csv"'},
+    )
+
+
+@app.get("/api/history/{inspection_id}")
+def get_single_inspection(inspection_id: int) -> Dict[str, object]:
+    store, _ = get_store_and_engine()
+    item = store.get_inspection(inspection_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail=f"Inspection #{inspection_id} not found.")
+    return item
+
+
+@app.get("/api/history/{inspection_id}/report", response_class=PlainTextResponse)
+def get_single_inspection_report(inspection_id: int) -> PlainTextResponse:
+    store, _ = get_store_and_engine()
+    item = store.get_inspection(inspection_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail=f"Inspection #{inspection_id} not found.")
+    return PlainTextResponse(
+        content=str(item["markdown_report"]),
+        media_type="text/markdown",
+        headers={"Content-Disposition": f'attachment; filename="{item["document_id"]}_Deliverable.md"'},
+    )
 
 
 @app.get("/api/audio/{filename}")

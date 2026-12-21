@@ -134,10 +134,27 @@ def test_fastapi_multipart_custom_machine_zero_day() -> None:
         assert ws_res["inference_ms"] > 0
     print(f"[PASS] Live WebSocket PCM Streaming verified (/ws/monitor/borewell_pump -> {ws_res['diagnosis_key']} in {ws_res['inference_ms']}ms)")
 
+    # Verify per-machine sensitivity threshold update, analytics, single-record report & CSV export
+    r_thr = client.patch("/api/machines/my_lab_ac/threshold", json={"sigma": 2.4})
+    assert r_thr.status_code == 200 and r_thr.json()["sensitivity_sigma"] == 2.4
+    assert "x-process-time-ms" in {k.lower() for k in r_thr.headers.keys()}
+
+    r_an = client.get("/api/analytics")
+    assert r_an.status_code == 200 and r_an.json()["total_inspections"] >= 1
+
+    first_id = r_hist.json()["inspections"][0]["id"]
+    r_one = client.get(f"/api/history/{first_id}")
+    assert r_one.status_code == 200 and r_one.json()["id"] == first_id
+    r_rep = client.get(f"/api/history/{first_id}/report")
+    assert r_rep.status_code == 200 and "SoundGuard Zero" in r_rep.text
+
+    r_csv = client.get("/api/history/export.csv")
+    assert r_csv.status_code == 200 and "machine_id,asset_name" in r_csv.text
+
     # Verify Unified AegisNet routes + cleanup custom machine
     assert client.get("/api/aegisnet/syllabus-map").status_code == 200
     assert client.delete("/api/machines/my_lab_ac").status_code == 200
-    print("[PASS] SQLite persistence, unified routes & twin cleanup verified!")
+    print("[PASS] Threshold tuning, analytics, CSV export, timing middleware & twin cleanup verified!")
 
 
 if __name__ == "__main__":

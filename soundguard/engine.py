@@ -251,8 +251,30 @@ class SoundGuardEngine:
             "calibration_ms": cal_ms,
             "healthy_dae_mse": round(dae.healthy_mean_err, 6),
             "zero_day_threshold_mse": round(dae.threshold_zero_day, 6),
+            "sensitivity_sigma": 3.2,
             "calibration_loss_curve": [round(float(x), 5) for x in losses[::5]],
             "baseline_stats": stats,
+        }
+
+    def set_sensitivity(self, machine_id: str, sigma: float = 3.2) -> Dict[str, object]:
+        """Adjust per-machine anomaly detection threshold (sigma multiplier) live and persist."""
+        if machine_id not in self.twins:
+            raise KeyError(f"Machine '{machine_id}' is not calibrated.")
+        sigma = float(np.clip(sigma, 1.8, 5.5))
+        twin = self.twins[machine_id]
+        twin.dae.threshold_zero_day = twin.dae.healthy_mean_err + sigma * twin.dae.healthy_std_err
+        if self.store is not None:
+            self.store.update_machine_threshold(
+                machine_id=machine_id,
+                new_threshold_mse=twin.dae.threshold_zero_day,
+                dae=twin.dae,
+                baseline_gabor=twin.baseline_gabor_energy,
+            )
+        return {
+            "machine_id": machine_id,
+            "sensitivity_sigma": round(sigma, 2),
+            "healthy_dae_mse": round(twin.dae.healthy_mean_err, 6),
+            "zero_day_threshold_mse": round(twin.dae.threshold_zero_day, 6),
         }
 
     def inspect_audio(self, machine_id: str, wav_bytes: bytes, source: str = "wav_upload") -> Dict[str, object]:
@@ -287,7 +309,8 @@ class SoundGuardEngine:
         residual = dae_out["residual"]       # (32, T)
         frame_mse = dae_out["frame_mse"]     # (T,)
         dae_z = float(dae_out["z_score"])
-        is_anomalous = bool(dae_out["is_anomalous"] or dae_z > 3.2)
+        thresh_sigma = (twin.dae.threshold_zero_day - twin.dae.healthy_mean_err) / max(twin.dae.healthy_std_err, 1e-6)
+        is_anomalous = bool(dae_out["is_anomalous"] or dae_z > thresh_sigma)
 
         # Module 3 Structured Output: Recurrent Pixel-Label Refinement on Anomaly Residual
         gabor_max = np.max(gabor_c, axis=0)
@@ -404,6 +427,7 @@ class SoundGuardEngine:
             "visuals": {
                 "waveform_preview": wf_preview,
                 "spectrogram": np.round(spec, 3).tolist(),
+                "reconstructed": np.round(dae_out["reconstructed"], 3).tolist(),
                 "residual": np.round(residual, 3).tolist(),
                 "seg_mask": np.round(seg_mask, 3).tolist(),
                 "gabor_complex": np.round(gabor_c, 3).tolist(),

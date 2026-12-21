@@ -266,3 +266,133 @@ class SoundGuardStore:
             }
             for r in rows
         ]
+
+    def get_inspection(self, inspection_id: int) -> Optional[Dict[str, object]]:
+        with self._connect() as conn:
+            r = conn.execute("SELECT * FROM inspections WHERE id = ?", (inspection_id,)).fetchone()
+        if r is None:
+            return None
+        return {
+            "id": int(r["id"]),
+            "created_at": str(r["created_at"]),
+            "machine_id": str(r["machine_id"]),
+            "asset_name": str(r["asset_name"]),
+            "source": str(r["source"]),
+            "diagnosis_key": str(r["diagnosis_key"]),
+            "diagnosis_title": str(r["diagnosis_title"]),
+            "is_anomalous": bool(r["is_anomalous"]),
+            "health_score_pct": float(r["health_score_pct"]),
+            "dae_z_score": float(r["dae_z_score"]),
+            "risk_score": float(r["risk_score"]),
+            "severity": str(r["severity"]),
+            "avoided_loss_inr": int(r["avoided_loss_inr"]),
+            "inference_ms": float(r["inference_ms"]),
+            "document_id": str(r["document_id"]),
+            "markdown_report": str(r["markdown_report"]),
+        }
+
+    def update_machine_threshold(self, machine_id: str, new_threshold_mse: float, dae: DenoisingAutoencoder, baseline_gabor: np.ndarray) -> bool:
+        safe_id = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in machine_id)
+        npz_path = self.twins_dir / f"{safe_id}.npz"
+        if npz_path.exists():
+            np.savez_compressed(
+                npz_path,
+                We=dae.params["We"],
+                be=dae.params["be"],
+                Wd=dae.params["Wd"],
+                bd=dae.params["bd"],
+                stats=np.array([dae.healthy_mean_err, dae.healthy_std_err, new_threshold_mse], dtype=np.float64),
+                gabor=baseline_gabor.astype(np.float64),
+            )
+        with self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE machines SET zero_day_threshold_mse = ? WHERE machine_id = ?",
+                (float(new_threshold_mse), machine_id),
+            )
+            return cur.rowcount > 0
+
+    def get_analytics(self) -> Dict[str, object]:
+        with self._connect() as conn:
+            totals = conn.execute(
+                """
+                SELECT
+                    COUNT(*) AS total_inspections,
+                    SUM(CASE WHEN is_anomalous = 1 THEN 1 ELSE 0 END) AS total_alerts,
+                    AVG(health_score_pct) AS avg_health_pct,
+                    AVG(inference_ms) AS avg_inference_ms,
+                    COALESCE(SUM(avoided_loss_inr), 0) AS cumulative_avoided_inr
+                FROM inspections
+                """
+            ).fetchone()
+            by_machine = conn.execute(
+                """
+                SELECT
+                    machine_id,
+                    asset_name,
+                    COUNT(*) AS runs,
+                    AVG(health_score_pct) AS avg_health,
+                    MAX(risk_score) AS max_risk,
+                    SUM(CASE WHEN is_anomalous = 1 THEN 1 ELSE 0 END) AS alerts
+                FROM inspections
+                GROUP BY machine_id, asset_name
+                ORDER BY runs DESC
+                """
+            ).fetchall()
+            recent_trend = conn.execute(
+                "SELECT id, created_at, machine_id, health_score_pct, dae_z_score, risk_score FROM inspections ORDER BY id DESC LIMIT 20"
+            ).fetchall()
+
+        total_n = int(totals["total_inspections"] or 0)
+        alerts_n = int(totals["total_alerts"] or 0)
+        return {
+            "total_inspections": total_n,
+            "total_alerts": alerts_n,
+            "alert_rate_pct": round((alerts_n / max(total_n, 1)) * 100.0, 1),
+            "avg_health_pct": round(float(totals["avg_health_pct"] or 100.0), 1),
+            "avg_inference_ms": round(float(totals["avg_inference_ms"] or 0.0), 2),
+            "cumulative_avoided_inr": int(totals["cumulative_avoided_inr"] or 0),
+            "by_machine": [
+                {
+                    "machine_id": str(r["machine_id"]),
+                    "asset_name": str(r["asset_name"]),
+                    "runs": int(r["runs"]),
+                    "avg_health_pct": round(float(r["avg_health"]), 1),
+                    "max_risk": round(float(r["max_risk"]), 2),
+                    "alerts": int(r["alerts"]),
+                }
+                for r in by_machine
+            ],
+            "recent_trend": [
+                {
+                    "id": int(r["id"]),
+                    "created_at": str(r["created_at"]),
+                    "machine_id": str(r["machine_id"]),
+                    "health_score_pct": float(r["health_score_pct"]),
+                    "dae_z_score": float(r["dae_z_score"]),
+                    "risk_score": float(r["risk_score"]),
+                }
+                for r in reversed(recent_trend)
+            ],
+        }
+
+    def export_history_csv(self, limit: int = 200) -> str:
+        import csv
+        import io as _io
+
+        rows = self.list_history(limit=limit)
+        buf = _io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow([
+            "id", "created_at", "machine_id", "asset_name", "source",
+            "diagnosis_key", "diagnosis_title", "is_anomalous", "health_score_pct",
+            "dae_z_score", "risk_score", "severity", "avoided_loss_inr",
+            "inference_ms", "document_id",
+        ])
+        for r in rows:
+            writer.writerow([
+                r["id"], r["created_at"], r["machine_id"], r["asset_name"], r["source"],
+                r["diagnosis_key"], r["diagnosis_title"], r["is_anomalous"], r["health_score_pct"],
+                r["dae_z_score"], r["risk_score"], r["severity"], r["avoided_loss_inr"],
+                r["inference_ms"], r["document_id"],
+            ])
+        return buf.getvalue()

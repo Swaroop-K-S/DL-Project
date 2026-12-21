@@ -130,8 +130,9 @@ def load_wav_bytes(raw_bytes: bytes, target_sr: int = TARGET_SR, max_duration_se
 
 def save_wav_file(waveform: np.ndarray, path: Path, sr: int = TARGET_SR) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    clipped = np.clip(waveform, -0.98, 0.98)
-    pcm16 = (clipped * 32767.0).astype(np.int16)
+    # Fixed headroom scaling keeps healthy & fault baseline amplitudes physically identical without clipping
+    scaled = np.clip(waveform * 0.62, -0.95, 0.95)
+    pcm16 = (scaled * 32767.0).astype(np.int16)
     wavfile.write(str(path), sr, pcm16)
 
 
@@ -139,40 +140,54 @@ def compute_real_spectrogram_32(
     waveform: np.ndarray,
     sr: int = TARGET_SR,
     max_frames: int = 80,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict[str, float]]:
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict[str, object]]:
     """
     Compute 32-band STFT log-magnitude spectrogram (0..4000 Hz) + real physical acoustic features.
-    Each of the 32 bands covers 125 Hz (averaged pairs from 64-bin FFT), matching AegisNet's
-    32-frequency-bin CNN & Denoising Autoencoder architecture cleanly!
+    Uses a 256-point Hann-windowed FFT (128 bins -> 32 crisp 125 Hz bands with 2x sharper low-freq
+    harmonic separation) plus real-world microphone quality checks (silence & clipping detection).
     """
-    # Choose hop dynamically so recordings from 0.5s to 4.0s stay between 28 and `max_frames` frames
+    n_fft = 256
     n_samples = len(waveform)
-    hop = max(HOP_LENGTH, (n_samples - N_FFT) // max(1, max_frames - 1))
-    n_frames = max(1, 1 + (n_samples - N_FFT) // hop)
-    window = np.hanning(N_FFT).astype(np.float64)
+    if n_samples < n_fft:
+        waveform = np.pad(waveform, (0, n_fft - n_samples))
+        n_samples = len(waveform)
 
-    spec_64 = np.zeros((N_FFT // 2, n_frames), dtype=np.float64)
+    hop = max(HOP_LENGTH, (n_samples - n_fft) // max(1, max_frames - 1))
+    n_frames = max(1, 1 + (n_samples - n_fft) // hop)
+    window = np.hanning(n_fft).astype(np.float64)
+
+    spec_128 = np.zeros((n_fft // 2, n_frames), dtype=np.float64)
     for t in range(n_frames):
         s0 = t * hop
-        frame = waveform[s0 : s0 + N_FFT]
-        if len(frame) < N_FFT:
-            frame = np.pad(frame, (0, N_FFT - len(frame)))
-        mag = np.abs(np.fft.rfft(frame * window))[: N_FFT // 2]
-        spec_64[:, t] = mag
+        frame = waveform[s0 : s0 + n_fft]
+        if len(frame) < n_fft:
+            frame = np.pad(frame, (0, n_fft - len(frame)))
+        mag = np.abs(np.fft.rfft(frame * window))[: n_fft // 2]
+        spec_128[:, t] = mag
 
-    # Pool pairs of adjacent FFT bins -> 32 crisp bands (125 Hz each up to 4000 Hz)
-    spec_32_lin = 0.5 * (spec_64[0::2, :] + spec_64[1::2, :])
-    spec_log = np.log1p(spec_32_lin * 5.0)
+    # Pool 4 adjacent FFT bins -> 32 crisp bands (125 Hz each up to 4000 Hz) with cleaner sidelobe rejection
+    spec_32_lin = spec_128.reshape(32, 4, n_frames).mean(axis=1)
+    spec_log = np.log1p(spec_32_lin * 3.8)
     spec_norm = np.clip(spec_log / 4.2, 0.0, 1.0)
 
     freqs_hz = np.linspace(62.5, (sr / 2.0) - 62.5, 32)
-    times_sec = (np.arange(n_frames) * hop + N_FFT / 2.0) / float(sr)
+    times_sec = (np.arange(n_frames) * hop + n_fft / 2.0) / float(sr)
 
-    # Real physical acoustic telemetry
+    # Real physical acoustic telemetry & audio health checks
     rms = float(np.sqrt(np.mean(waveform ** 2)) + 1e-9)
     rms_dbfs = round(20.0 * math.log10(rms), 2)
     peak = float(np.max(np.abs(waveform)) + 1e-9)
     crest_factor = round(peak / rms, 2)
+    clipping_pct = round(float(np.mean(np.abs(waveform) >= 0.97) * 100.0), 2)
+    is_silent = bool(rms < 1e-4)
+
+    if is_silent:
+        quality_status = "silent_input"
+    elif clipping_pct > 2.5:
+        quality_status = "clipped_input"
+    else:
+        quality_status = "good"
+
     mean_spectrum = np.mean(spec_32_lin, axis=1) + 1e-12
     spec_centroid_hz = round(float(np.sum(freqs_hz * mean_spectrum) / np.sum(mean_spectrum)), 1)
     peak_freq_hz = round(float(freqs_hz[int(np.argmax(mean_spectrum))]), 1)
@@ -180,11 +195,13 @@ def compute_real_spectrogram_32(
     spec_entropy = round(float(-np.sum(p_spec * np.log(p_spec)) / math.log(len(p_spec))), 4)
     zcr = round(float(np.mean(waveform[:-1] * waveform[1:] < 0)), 4)
 
-    acoustic_stats = {
+    acoustic_stats: Dict[str, object] = {
         "duration_sec": round(n_samples / float(sr), 3),
         "sample_rate_hz": int(sr),
         "rms_dbfs": rms_dbfs,
         "crest_factor": crest_factor,
+        "clipping_pct": clipping_pct,
+        "signal_quality": quality_status,
         "spectral_centroid_hz": spec_centroid_hz,
         "peak_freq_hz": peak_freq_hz,
         "spectral_entropy": spec_entropy,
