@@ -13,4 +13,4 @@ End-to-end engineering capstone project unifying:
   - Ethical Hacking Module 4 (Uploaded): Automated Structured Deliverable Synthesis
 """
 
-__version__ = "1.0.0"
+__version__ = "0.0.0"

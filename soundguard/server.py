@@ -1,12 +1,12 @@
 """
-SoundGuard Zero v2.0 — Unified Full-Stack FastAPI Production Server.
+SoundGuard Zero — Unified Full-Stack FastAPI Server.
 
 Serves BOTH SoundGuard Zero (Real-World WAV/Mic Guard) AND AegisNet Research Lab
 on one unified server with SQLite persistence, twin checkpointing, Fleet Scan, and
 real-time WebSocket live audio monitoring!
 
 Endpoints:
-  GET    /                             - SoundGuard Zero v2.0 Flagship Interactive UI
+  GET    /                             - SoundGuard Zero Interactive UI
   GET    /studio                       - AegisNet Research Forensics Studio UI
   GET    /api/health                   - Server, SQLite, and calibrated twins status
   GET    /api/presets                  - 5 real-world industrial/clinical assets + WAV metadata
@@ -49,6 +49,7 @@ STUDIO_HTML_PATH = ROOT_DIR / "web" / "index.html"
 
 app = FastAPI(
     title="SoundGuard Zero — Unified Acoustic Forensics & AegisNet Platform",
+    version="0.0.0",
     description="Zero-shot acoustic fault & covert-tamper guard with SQLite persistence, live WebSockets, fleet scanning, and AegisNet DL Modules 1-5 + Ethical Hacking Mod 4.",
 )
 

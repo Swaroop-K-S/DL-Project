@@ -121,7 +121,7 @@ class AnalyzeRequest(BaseModel):
 
 app = FastAPI(
     title="AegisNet — Cyber-Physical Intrusion Forensics & Deliverable API",
-    version="1.0.0",
+    version="0.0.0",
     description="Real-time Deep Learning (Modules 1-5) + Ethical Hacking Deliverable (Module 4) Engine.",
 )
 

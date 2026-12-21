@@ -686,7 +686,7 @@ function analyzeWave(wave, sr = SR, source = "preset", addToHistory = true) {
   if (addToHistory) {
     historyLog.unshift({ time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), asset: currentTwin.meta.short || currentTwin.meta.name, diag: pb.title, health: Number(health.toFixed(1)), z: Number(daeRes.z.toFixed(2)), risk, sev: pb.sev, saved: savedInr, source });
     historyLog = historyLog.slice(0, 25);
-    try { localStorage.setItem("sgz_history_v2", JSON.stringify(historyLog)); } catch {}
+    try { localStorage.setItem("sgz_history", JSON.stringify(historyLog)); } catch {}
   }
   renderInspector();
   renderDeliverable();
