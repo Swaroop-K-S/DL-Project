@@ -470,14 +470,32 @@ class SoundGuardEngine:
             f_lo, f_hi, t_lo, t_hi, area_pct = 0.0, 0.0, 0.0, 0.0, 0.0
 
         pb = DIAGNOSIS_PLAYBOOKS[diagnosis_key]
-        # Quantitative Risk Score (Ethical Hacking Mod 4 Q29)
+        # Quantitative Risk Score on a continuous 0.0 to 10.0 scale (Ethical Hacking Mod 4 Q29)
         if diagnosis_key == "healthy_nominal":
-            risk_score = 0.4
+            risk_score = round(float(np.clip(0.35 + max(0.0, dae_z) * 0.65, 0.2, 2.8)), 2)
         else:
             impact = float(pb["impact_score"])
             exploit = float(pb["exploit_score"])
-            dae_boost = min(0.6, max(0.0, (dae_z - 3.2) * 0.03))
-            risk_score = round(min(10.0, 0.45 * impact + 0.30 * exploit + 0.25 * (10.0 * diag_confidence) + dae_boost), 2)
+            base_risk = 0.45 * impact + 0.30 * exploit + 0.25 * (10.0 * diag_confidence)
+            intensity_scale = 0.55 + 0.45 * min(1.0, max(0.0, (dae_z - thresh_sigma) / 10.0))
+            dae_boost = min(0.6, max(0.0, (dae_z - thresh_sigma) * 0.03))
+            risk_score = round(float(np.clip(base_risk * intensity_scale + dae_boost, 3.2, 10.0)), 2)
+
+        is_good = not is_anomalous
+        status_label = "GOOD" if is_good else "BAD"
+        if risk_score <= 3.0:
+            risk_level = "Low"
+        elif risk_score <= 5.9:
+            risk_level = "Moderate"
+        elif risk_score <= 8.4:
+            risk_level = "High"
+        else:
+            risk_level = "Critical"
+        verdict_label = (
+            "GOOD — Healthy & Safe"
+            if is_good
+            else f"BAD — {pb['title']}"
+        )
 
         # Real-World Financial Impact Avoided (INR)
         avoided_loss_inr = 0 if diagnosis_key == "healthy_nominal" else int(
@@ -510,8 +528,13 @@ class SoundGuardEngine:
 
         result = {
             "machine_id": machine_id,
+            "category_id": machine_id,
+            "category_name": twin.asset_name,
             "asset_name": twin.asset_name,
             "domain": twin.domain,
+            "status": status_label,
+            "is_good": is_good,
+            "verdict_label": verdict_label,
             "diagnosis_key": diagnosis_key,
             "diagnosis_title": pb["title"],
             "is_anomalous": is_anomalous,
@@ -526,6 +549,7 @@ class SoundGuardEngine:
             "dae_anomaly_mse": round(float(dae_out["anomaly_score"]), 6),
             "dae_threshold_mse": round(float(twin.dae.threshold_zero_day), 6),
             "risk_score": risk_score,
+            "risk_level": risk_level,
             "severity": pb["severity"],
             "priority_tier": pb["priority_tier"],
             "safe_runtime": pb["safe_runtime"],

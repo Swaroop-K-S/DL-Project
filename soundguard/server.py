@@ -427,6 +427,48 @@ async def calibrate_wav(
         raise HTTPException(status_code=400, detail=f"Failed to parse WAV audio: {exc}") from exc
 
 
+@app.get("/api/categories")
+def list_categories() -> Dict[str, object]:
+    """List all selectable equipment categories for audio upload checks."""
+    _, eng = get_store_and_engine()
+    cats = []
+    for mid, twin in eng.twins.items():
+        preset = REAL_WORLD_ASSETS.get(mid)
+        cats.append({
+            "id": mid,
+            "name": twin.asset_name,
+            "domain": twin.domain,
+            "is_preset": preset is not None,
+            "healthy_audio_url": f"/api/audio/{preset['healthy_wav']}" if preset else None,
+            "fault_audio_url": f"/api/audio/{preset['fault_wav']}" if preset else None,
+            "story": preset["real_world_impact"] if preset else "Custom calibrated acoustic baseline.",
+        })
+    return {"categories": cats}
+
+
+@app.post("/api/analyze-audio")
+async def analyze_audio_by_category(
+    file: UploadFile = File(...),
+    category: str = Form(default="borewell_pump"),
+) -> Dict[str, object]:
+    """Upload an audio clip and select its equipment category -> GOOD/BAD verdict + 0-10 risk score."""
+    raw = await file.read()
+    if len(raw) < 64:
+        raise HTTPException(status_code=400, detail="Uploaded audio file is too small or empty.")
+    if len(raw) > 15 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Audio file exceeds 15 MB limit.")
+    _, eng = get_store_and_engine()
+    if category not in eng.twins:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Category '{category}' is not registered. Available: {', '.join(eng.twins.keys())}",
+        )
+    try:
+        return eng.inspect_audio(category, raw, source="audio_upload")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Failed to analyze uploaded audio: {exc}") from exc
+
+
 @app.post("/api/inspect-wav")
 async def inspect_wav(
     file: UploadFile = File(...),
@@ -524,6 +566,9 @@ async def ws_live_monitor(websocket: WebSocket, machine_id: str) -> None:
                 "dae_z_score": res["dae_z_score"],
                 "dae_anomaly_mse": res["dae_anomaly_mse"],
                 "dae_threshold_mse": res["dae_threshold_mse"],
+                "status": res["status"],
+                "is_good": res["is_good"],
+                "verdict_label": res["verdict_label"],
                 "is_anomalous": res["is_anomalous"],
                 "diagnosis_key": res["diagnosis_key"],
                 "diagnosis_title": res["diagnosis_title"],
@@ -533,6 +578,7 @@ async def ws_live_monitor(websocket: WebSocket, machine_id: str) -> None:
                 "band_profile": res["band_profile"],
                 "harmonic_peaks": res["harmonic_peaks"],
                 "risk_score": res["risk_score"],
+                "risk_level": res["risk_level"],
                 "severity": res["severity"],
                 "priority_tier": res["priority_tier"],
                 "safe_runtime": res["safe_runtime"],

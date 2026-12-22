@@ -181,12 +181,37 @@ def test_fastapi_multipart_custom_machine_zero_day() -> None:
     assert client.get("/studio.html").status_code == 200
     assert client.get("/index.html").status_code == 200
 
+    # Verify category-based upload analysis (/api/categories + /api/analyze-audio -> GOOD/BAD + 0-10 risk)
+    r_cats = client.get("/api/categories")
+    assert r_cats.status_code == 200 and len(r_cats.json()["categories"]) >= 5
+    h_pump = (SAMPLES_DIR / "borewell_pump_healthy.wav").read_bytes()
+    f_pump = (SAMPLES_DIR / "borewell_pump_cavitation_dryrun.wav").read_bytes()
+    r_good = client.post(
+        "/api/analyze-audio",
+        files={"file": ("good_pump.wav", h_pump, "audio/wav")},
+        data={"category": "borewell_pump"},
+    )
+    assert r_good.status_code == 200
+    g_body = r_good.json()
+    assert g_body["status"] == "GOOD" and g_body["is_good"] is True
+    assert 0.0 <= g_body["risk_score"] <= 3.0 and g_body["risk_level"] == "Low"
+
+    r_bad = client.post(
+        "/api/analyze-audio",
+        files={"file": ("bad_pump.wav", f_pump, "audio/wav")},
+        data={"category": "borewell_pump"},
+    )
+    assert r_bad.status_code == 200
+    b_body = r_bad.json()
+    assert b_body["status"] == "BAD" and b_body["is_good"] is False
+    assert 3.0 < b_body["risk_score"] <= 10.0 and b_body["risk_level"] in ("Moderate", "High", "Critical")
+
     # Clear this machine's ledger, then remove the twin
     r_clear = client.delete("/api/history?machine_id=my_lab_ac")
     assert r_clear.status_code == 200 and r_clear.json()["cleared"] is True
     assert client.get("/api/history?machine_id=my_lab_ac").json()["count"] == 0
     assert client.delete("/api/machines/my_lab_ac").status_code == 200
-    print("[PASS] Threshold tuning, analytics, CSV export, baseline adaptation, RUL, PWA routes & twin cleanup verified!")
+    print("[PASS] Threshold tuning, analytics, CSV export, category GOOD/BAD upload (0-10 risk), RUL & cleanup verified!")
 
 
 def test_engine_uses_trained_checkpoint() -> None:

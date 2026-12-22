@@ -89,15 +89,86 @@
       <div id="input-deck" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="Audio Source Mode">
-            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="presets" aria-pressed="true">Equipment Twins (Playable)</button>
-            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="upload" aria-pressed="false">Upload / Adapt .WAV or .MP3</button>
+            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="upload" aria-pressed="true">Upload Audio &amp; Check</button>
+            <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="presets" aria-pressed="false">Equipment Twins (Playable)</button>
             <button class="seg-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] transition" data-src="mic" aria-pressed="false">Live Mic + .WAV Recorder</button>
           </div>
           <span id="cal-meta-pill" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
         </div>
 
+        <!-- Source B (Default): Upload Audio + Select Category -> GOOD/BAD & 0-10 Risk -->
+        <div id="src-upload" class="space-y-3 pt-2 border-t border-[var(--border)]">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <!-- Step 1: Select Category -->
+            <div class="lg:col-span-5 p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between space-y-2.5">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="upload-category" class="text-xs font-semibold">1 · Select Equipment Category</label>
+                  <span id="upload-cat-domain" class="text-xs font-mono text-[var(--primary)]">Water &amp; Agriculture</span>
+                </div>
+                <select id="upload-category" class="w-full text-xs px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium focus:outline-none focus:border-[var(--primary)]"></select>
+                <div id="upload-cat-pills" class="flex flex-wrap gap-1.5"></div>
+                <p id="upload-cat-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border)]">
+                <span class="text-xs text-[var(--muted-foreground)]">Quick test:</span>
+                <button id="btn-cat-good" type="button" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--success)] transition">▶ Test GOOD</button>
+                <button id="btn-cat-bad" type="button" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--error)] transition">▶ Test BAD</button>
+                <button id="btn-dl-sample" type="button" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition ml-auto" title="Download a sample WAV for this category so you can upload and test it">⬇ Sample .WAV</button>
+              </div>
+            </div>
+
+            <!-- Step 2: Upload Audio File -->
+            <div class="lg:col-span-7 flex flex-col gap-2">
+              <label id="dz-test" class="drop-zone flex-1 cursor-pointer p-3.5 rounded-lg border-2 border-dashed border-[var(--border)] bg-[var(--background)] flex flex-col justify-between gap-2 transition hover:border-[var(--primary)]">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-semibold">2 · Upload Audio Clip to Check GOOD / BAD &amp; Risk (0–10)</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Drop or choose any `.wav`, `.mp3`, `.m4a`, `.ogg`, `.flac`, or `.webm` recording</div>
+                  </div>
+                  <span id="upload-file-badge" class="hidden text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"></span>
+                </div>
+                <input id="file-t" type="file" accept="audio/*" class="text-xs w-full py-1" />
+                <audio id="uploaded-audio-player" controls class="hidden w-full h-8"></audio>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span id="st-file-t" class="text-xs font-mono text-[var(--muted-foreground)]">Choose a category and upload an audio file to diagnose.</span>
+                  <button id="btn-analyze-upload" type="button" disabled class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] disabled:opacity-40 hover:opacity-90 transition">Analyze Audio</button>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Advanced: Custom Category Calibration & Drift Adaptation -->
+          <details class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2">
+            <summary class="text-xs font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] select-none">
+              Advanced · Add a Custom Equipment Category (Calibrate Baseline) or Adapt Benign Drift
+            </summary>
+            <div class="space-y-3 pt-3 mt-2 border-t border-[var(--border)]">
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <label class="flex items-center gap-1.5"><span class="text-[var(--muted-foreground)]">Custom Category Name</span><input id="inp-name" type="text" value="My Lab Motor / Fan" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] w-44" /></label>
+                <label class="flex items-center gap-1.5"><span class="text-[var(--muted-foreground)]">Asset Value (₹)</span><input id="inp-cost" type="number" value="95000" step="5000" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono w-24" /></label>
+                <span class="text-[var(--muted-foreground)]">Calibrating adds your machine to the category selector above.</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label id="dz-healthy" class="drop-zone cursor-pointer p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--card)] space-y-1.5 block transition">
+                  <div class="text-xs font-semibold">Calibrate New Healthy Baseline</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Trains Mod 5 Denoising Autoencoder from a known-good clip</div>
+                  <input id="file-h" type="file" accept="audio/*" class="text-xs w-full pt-1" />
+                  <div id="st-file-h" class="text-xs font-mono text-[var(--muted-foreground)]">Waiting for healthy audio…</div>
+                </label>
+                <label id="dz-adapt" class="drop-zone cursor-pointer p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--card)] space-y-1.5 block transition">
+                  <div class="text-xs font-semibold">Adapt Active Category Baseline (Benign Drift)</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Blends normal load/RPM shift (30% EMA) into selected category</div>
+                  <input id="file-adapt" type="file" accept="audio/*" class="text-xs w-full pt-1" />
+                  <div id="st-file-adapt" class="text-xs font-mono text-[var(--muted-foreground)]">Optional seasonal/load drift clip…</div>
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+
         <!-- Source A: Equipment Presets & Custom Twins -->
-        <div id="src-presets" class="space-y-3 pt-2 border-t border-[var(--border)]">
+        <div id="src-presets" class="hidden space-y-3 pt-2 border-t border-[var(--border)]">
           <div id="asset-pills" class="flex flex-wrap gap-2"></div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-play-h" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-85 transition">▶ Listen: Healthy</button>
@@ -106,35 +177,6 @@
             <button id="btn-run-h" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition">Inspect Healthy</button>
             <button id="btn-run-f" class="text-xs font-medium px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Calibrate &amp; Inspect Fault</button>
             <span id="preset-story" class="text-xs text-[var(--muted-foreground)] lg:ml-auto"></span>
-          </div>
-        </div>
-
-        <!-- Source B: Drag-and-Drop Audio Upload & Drift Adaptation -->
-        <div id="src-upload" class="hidden space-y-3 pt-2 border-t border-[var(--border)]">
-          <div class="flex flex-wrap items-center gap-3 text-xs">
-            <label class="flex items-center gap-1.5"><span class="text-[var(--muted-foreground)]">Asset Name</span><input id="inp-name" type="text" value="My Lab Motor / Fan" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] w-44" /></label>
-            <label class="flex items-center gap-1.5"><span class="text-[var(--muted-foreground)]">Value (₹)</span><input id="inp-cost" type="number" value="95000" step="5000" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono w-24" /></label>
-            <span class="text-[var(--muted-foreground)]">Persists custom Machine Twins to SQLite when connected; decodes `.wav`/`.mp3`/`.m4a` locally offline</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label id="dz-healthy" class="drop-zone cursor-pointer p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] space-y-1.5 block transition">
-              <div class="text-xs font-semibold">1 · Calibrate New Healthy Baseline</div>
-              <div class="text-xs text-[var(--muted-foreground)]">Trains Mod 5 Denoising Autoencoder from scratch</div>
-              <input id="file-h" type="file" accept="audio/*" class="text-xs w-full pt-1" />
-              <div id="st-file-h" class="text-xs font-mono text-[var(--muted-foreground)]">Waiting for healthy audio…</div>
-            </label>
-            <label id="dz-adapt" class="drop-zone cursor-pointer p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] space-y-1.5 block transition">
-              <div class="text-xs font-semibold">1b · Adapt Baseline (Benign Drift)</div>
-              <div class="text-xs text-[var(--muted-foreground)]">Blends benign load/RPM shift (30% EMA) into active twin</div>
-              <input id="file-adapt" type="file" accept="audio/*" class="text-xs w-full pt-1" />
-              <div id="st-file-adapt" class="text-xs font-mono text-[var(--muted-foreground)]">Optional seasonal/load drift clip…</div>
-            </label>
-            <label id="dz-test" class="drop-zone cursor-pointer p-3 rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)] space-y-1.5 block transition">
-              <div class="text-xs font-semibold">2 · Inspect Suspect / Test Audio</div>
-              <div class="text-xs text-[var(--muted-foreground)]">Runs 256-pt STFT + Gabor + BiLeakyGRU + DAE Zero-Day</div>
-              <input id="file-t" type="file" accept="audio/*" class="text-xs w-full pt-1" />
-              <div id="st-file-t" class="text-xs font-mono text-[var(--muted-foreground)]">Upload suspect audio to diagnose.</div>
-            </label>
           </div>
         </div>
 
@@ -156,6 +198,40 @@
           </div>
           <div id="mic-log" class="text-xs font-mono text-[var(--muted-foreground)] p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
             Mic standby. Record 2.5s of your fan/motor, start Live Guard (auto-streams over WebSocket when Python server is active), and save real 16-bit PCM `.wav` clips!
+          </div>
+        </div>
+      </div>
+
+      <!-- Clear GOOD / BAD Verdict & 0–10 Risk Score Banner -->
+      <div id="verdict-banner" class="bg-[var(--card)] border-2 border-[var(--border)] rounded-xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center transition">
+        <div class="lg:col-span-7 flex items-center gap-3.5 min-w-0">
+          <div id="verdict-badge" class="shrink-0 px-4 py-2.5 rounded-xl font-mono font-extrabold text-xl tracking-wide border-2 text-center min-w-[110px]">—</div>
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="verdict-cat-pill" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Category: —</span>
+              <span id="verdict-conf-pill" class="text-xs font-mono text-[var(--muted-foreground)]">Confidence: —</span>
+            </div>
+            <div id="verdict-headline" class="text-base font-bold leading-snug">Ready to analyze audio</div>
+            <div id="verdict-summary" class="text-xs text-[var(--muted-foreground)] line-clamp-2">Select an equipment category and upload an audio file (or test a sample) to classify GOOD vs BAD and compute its 0–10 risk score.</div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Risk Level (0 – 10)</span>
+            <div class="flex items-baseline gap-2">
+              <span id="risk-meter-score" class="text-2xl font-extrabold font-mono leading-none">—</span>
+              <span id="risk-meter-level" class="text-xs font-mono font-semibold px-2 py-0.5 rounded border border-[var(--border)]">—</span>
+            </div>
+          </div>
+          <div class="relative h-3 rounded-full overflow-visible" style="background:linear-gradient(90deg,#22c55e 0%,#84cc16 30%,#f59e0b 60%,#f97316 80%,#f43f5e 100%)">
+            <div id="risk-meter-thumb" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#0b1120] shadow transition-all duration-300" style="left:0%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] font-mono text-[var(--muted-foreground)]">
+            <span>0 · Safe</span>
+            <span>3 · Moderate</span>
+            <span>6 · High</span>
+            <span>8.5+ · Critical</span>
+            <span>10</span>
           </div>
         </div>
       </div>
@@ -525,7 +601,7 @@ const LAB_BENCH = {
 // ==================== STATE ====================
 let state = {
   view: "inspector",
-  src: "presets",
+  src: "upload",
   assetId: "borewell_pump",
   lastIsFault: true,
   layer: "spec",
@@ -538,8 +614,17 @@ let state = {
   histSearch: "",
   histSev: "all",
   rulData: null,
-  lastMicWave: null
+  lastMicWave: null,
+  uploadedWave: null,
+  uploadedFileName: null,
+  uploadedUrl: null
 };
+function riskLevelFromScore(score) {
+  if (score <= 3.0) return "Low";
+  if (score <= 5.9) return "Moderate";
+  if (score <= 8.4) return "High";
+  return "Critical";
+}
 let customTwins = {};
 let currentTwin = { dae: null, baseGabor: [0.1,0.1,0.1,0.1], baseStats: null, meta: ASSETS.borewell_pump };
 let lastResult = null;
@@ -780,6 +865,9 @@ function hydrateFromBackend(d, metaFallback) {
   const pkT = vis.attention_alpha.indexOf(Math.max(...vis.attention_alpha));
   const fr = d.forensic_region;
   const meta = ASSETS[d.machine_id] || customTwins[d.machine_id] || metaFallback || { id: d.machine_id, short: d.asset_name, name: d.asset_name, domain: d.domain };
+  const isGood = d.is_good !== undefined ? Boolean(d.is_good) : !d.is_anomalous;
+  const statusLabel = d.status || (isGood ? "GOOD" : "BAD");
+  const riskLevel = d.risk_level || riskLevelFromScore(d.risk_score);
   lastResult = {
     spec: vis.spectrogram, recon: vis.reconstructed || vis.spectrogram, residual: vis.residual, mask: vis.seg_mask,
     gabor: vis.gabor_complex || gabor4(vis.spectrogram, T).maps, alpha: vis.attention_alpha, frameMSE: vis.frame_mse,
@@ -788,7 +876,7 @@ function hydrateFromBackend(d, metaFallback) {
     daeRes: { topK: d.dae_anomaly_mse, thresh: d.dae_threshold_mse, z: d.dae_z_score, isAnom: d.is_anomalous },
     diagKey: d.diagnosis_key, pb, conf: d.confidence, mcUnc: d.epistemic_uncertainty ?? 0.04,
     faultProbs: d.fault_probabilities, bandProfile: d.band_profile, harmonicPeaks: d.harmonic_peaks,
-    health: d.health_score_pct, risk: d.risk_score,
+    health: d.health_score_pct, risk: d.risk_score, riskLevel, isGood, statusLabel,
     daeBoost: Math.max(0, Math.min(0.6, (d.dae_z_score - state.sigma) * 0.03)),
     savedInr: d.avoided_loss_inr, infMs: d.inference_ms || 14.0,
     fLo: fr.freq_range_hz[0], fHi: fr.freq_range_hz[1], tLo: fr.time_window_sec[0], tHi: fr.time_window_sec[1],
@@ -886,8 +974,18 @@ function analyzeLocal(wave, sr = SR, source = "preset", addHist = true) {
   const pb = PLAYBOOKS[diagKey];
   const mcUnc = diagKey === "zero_day_unknown_anomaly" ? 0.64 : daeRes.isAnom ? 0.14 : 0.02;
   const health = !daeRes.isAnom ? Math.max(85, Math.min(99.4, 98.5 - Math.max(0, daeRes.z) * 3.0)) : Math.max(8, Math.min(76, 82 - Math.min(74, (daeRes.z - state.sigma) * 2.2)));
-  const daeBoost = diagKey === "healthy_nominal" ? 0 : Math.min(0.5, Math.max(0, (daeRes.z - state.sigma) * 0.03));
-  const risk = diagKey === "healthy_nominal" ? 0.4 : Number(Math.min(10, 0.45 * pb.impact + 0.30 * pb.exploit + 0.25 * (10 * conf) + daeBoost).toFixed(2));
+  const daeBoost = diagKey === "healthy_nominal" ? 0 : Math.min(0.6, Math.max(0, (daeRes.z - state.sigma) * 0.03));
+  let risk;
+  if (diagKey === "healthy_nominal") {
+    risk = Number(Math.max(0.2, Math.min(2.8, 0.35 + Math.max(0, daeRes.z) * 0.65)).toFixed(2));
+  } else {
+    const baseRisk = 0.45 * pb.impact + 0.30 * pb.exploit + 0.25 * (10 * conf);
+    const intScale = 0.55 + 0.45 * Math.min(1, Math.max(0, (daeRes.z - state.sigma) / 10));
+    risk = Number(Math.max(3.2, Math.min(10, baseRisk * intScale + daeBoost)).toFixed(2));
+  }
+  const isGood = !daeRes.isAnom;
+  const statusLabel = isGood ? "GOOD" : "BAD";
+  const riskLevel = riskLevelFromScore(risk);
   const savedInr = diagKey === "healthy_nominal" ? 0 : Math.round((currentTwin.meta.costInr || 120000) * (risk >= 8.5 ? 0.65 : 0.35) + (currentTwin.meta.downtimeInr || 20000) * 2);
   const infMs = Number((performance.now() - t0).toFixed(1));
 
@@ -903,9 +1001,9 @@ function analyzeLocal(wave, sr = SR, source = "preset", addHist = true) {
     : [`Mod 5 DAE residual spiked to +${daeRes.z.toFixed(2)}σ (MSE ${daeRes.topK.toFixed(5)} vs limit ${currentTwin.dae.thresh.toFixed(5)}).`, `Mod 3 Recurrent Mask isolated ${fLo}–${fHi} Hz during ${tLo}–${tHi}s (${areaPct}% area; centroid ${Math.round(cRes)} Hz, burstiness ${tBurst.toFixed(2)}×).`, `Mod 3 Gabor V1 surges: 0°=${gRatio[0].toFixed(2)}×, 45°=${gRatio[1].toFixed(2)}×, 90°=${gRatio[2].toFixed(2)}×, 135°=${gRatio[3].toFixed(2)}×.`, `Mod 4 Bahdanau Attention peaked at t=${peakSec}s (α=${alpha[pkT].toFixed(3)}).`];
 
   const docId = `SGZ-${(currentTwin.meta.id || "CUSTOM").toUpperCase().slice(0, 6)}-${Math.round(risk * 10)}`;
-  const md = `# SoundGuard Zero — Engineering & Security Audit Deliverable\n**Document ID:** \`${docId}\` | **Asset:** ${currentTwin.meta.name} (${currentTwin.meta.domain})\n**Health Index:** **${health.toFixed(1)}%** | **Risk:** **${risk}/10 (${pb.sev} — ${pb.tier})** | **Avoided Loss:** **₹${savedInr.toLocaleString("en-IN")}**\n\n## 1. Executive Summary (Management View)\n${pb.exec}\n- **Safe Runtime:** ${pb.runtime}\n- **Immediate Action (${pb.sla}):** ${pb.contain}\n\n## 2. Technical Forensic Evidence\n### ${pb.title} (Confidence ${(conf*100).toFixed(1)}%)\n${reasons.map((r) => `- ${r}`).join("\n")}\n\n## 3. Business Objectives Alignment\n${Object.entries(pb.pillars).map(([k, v]) => `- **${k}:** ${v}`).join("\n")}\n\n## 4. Remediation Table\n| Finding | Severity | Containment | Corrective Action | Owner | SLA |\n|---|---|---|---|---|---|\n| ${pb.title} | ${pb.sev} (${risk}/10) | ${pb.contain} | ${pb.remed} | ${pb.owner} | ${pb.sla} |\n`;
+  const md = `# SoundGuard Zero — Engineering & Security Audit Deliverable\n**Document ID:** \`${docId}\` | **Asset:** ${currentTwin.meta.name} (${currentTwin.meta.domain})\n**Status:** **${statusLabel}** | **Health Index:** **${health.toFixed(1)}%** | **Risk:** **${risk}/10 (${riskLevel} — ${pb.tier})** | **Avoided Loss:** **₹${savedInr.toLocaleString("en-IN")}**\n\n## 1. Executive Summary (Management View)\n${pb.exec}\n- **Safe Runtime:** ${pb.runtime}\n- **Immediate Action (${pb.sla}):** ${pb.contain}\n\n## 2. Technical Forensic Evidence\n### ${pb.title} (Confidence ${(conf*100).toFixed(1)}%)\n${reasons.map((r) => `- ${r}`).join("\n")}\n\n## 3. Business Objectives Alignment\n${Object.entries(pb.pillars).map(([k, v]) => `- **${k}:** ${v}`).join("\n")}\n\n## 4. Remediation Table\n| Finding | Severity | Containment | Corrective Action | Owner | SLA |\n|---|---|---|---|---|---|\n| ${pb.title} | ${pb.sev} (${risk}/10) | ${pb.contain} | ${pb.remed} | ${pb.owner} | ${pb.sla} |\n`;
 
-  lastResult = { spec, recon: daeRes.recon, residual: daeRes.residual, mask, gabor: g.maps, alpha, frameMSE: daeRes.frameMSE, wf, T, durSec, freqs, stats, daeRes: { ...daeRes, thresh: currentTwin.dae.thresh }, diagKey, pb, conf, mcUnc, faultProbs, bandProfile, harmonicPeaks, health, risk, daeBoost, savedInr, infMs, fLo, fHi, tLo, tHi, areaPct, pkT, peakSec, reasons, docId, md, meta: currentTwin.meta };
+  lastResult = { spec, recon: daeRes.recon, residual: daeRes.residual, mask, gabor: g.maps, alpha, frameMSE: daeRes.frameMSE, wf, T, durSec, freqs, stats, daeRes: { ...daeRes, thresh: currentTwin.dae.thresh }, diagKey, pb, conf, mcUnc, faultProbs, bandProfile, harmonicPeaks, health, risk, riskLevel, isGood, statusLabel, daeBoost, savedInr, infMs, fLo, fHi, tLo, tHi, areaPct, pkT, peakSec, reasons, docId, md, meta: currentTwin.meta };
 
   if (addHist) {
     historyLog.unshift({ time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), asset: currentTwin.meta.short || currentTwin.meta.name, diag: pb.title, health: Number(health.toFixed(1)), z: Number(daeRes.z.toFixed(2)), risk, sev: pb.sev, saved: savedInr, source, docId, md });
@@ -1085,6 +1183,31 @@ function drawTrendAndRul(filtered) {
 function renderInspector() {
   if (!lastResult) return;
   const R = lastResult;
+  const isGood = R.isGood !== undefined ? R.isGood : !R.daeRes.isAnom;
+  const riskLevel = R.riskLevel || riskLevelFromScore(R.risk);
+  const riskColor = R.risk >= 8.5 ? "var(--error)" : R.risk >= 6.0 ? "var(--warning)" : R.risk > 3.0 ? "var(--warning)" : "var(--success)";
+
+  // Top GOOD / BAD + 0-10 Risk Banner
+  const banner = document.getElementById("verdict-banner");
+  const badge = document.getElementById("verdict-badge");
+  banner.style.borderColor = isGood ? "var(--success)" : riskColor;
+  badge.textContent = isGood ? "✓ GOOD" : "✕ BAD";
+  badge.style.color = isGood ? "var(--success)" : riskColor;
+  badge.style.borderColor = isGood ? "var(--success)" : riskColor;
+  badge.style.background = isGood ? "color-mix(in srgb, var(--success) 14%, var(--background))" : `color-mix(in srgb, ${riskColor} 14%, var(--background))`;
+  document.getElementById("verdict-cat-pill").textContent = `Category: ${R.meta.short || R.meta.name}`;
+  document.getElementById("verdict-conf-pill").textContent = `Confidence: ${(R.conf * 100).toFixed(1)}% · Health ${Math.round(R.health)}%`;
+  document.getElementById("verdict-headline").textContent = isGood ? "Healthy & Safe — Normal Acoustic Signature" : `Fault / Anomaly Detected: ${R.pb.title}`;
+  document.getElementById("verdict-summary").textContent = R.pb.exec;
+  const rScoreEl = document.getElementById("risk-meter-score");
+  rScoreEl.textContent = `${R.risk.toFixed(1)} / 10`;
+  rScoreEl.style.color = riskColor;
+  const rLvlEl = document.getElementById("risk-meter-level");
+  rLvlEl.textContent = `${riskLevel} Risk`;
+  rLvlEl.style.color = riskColor;
+  rLvlEl.style.borderColor = riskColor;
+  document.getElementById("risk-meter-thumb").style.left = `${Math.max(0, Math.min(100, (R.risk / 10) * 100))}%`;
+
   const hColor = R.health >= 80 ? "var(--success)" : R.health >= 50 ? "var(--warning)" : "var(--error)";
   const arc = document.getElementById("gauge-arc");
   arc.style.strokeDashoffset = String(257.6 * (1 - R.health / 100));
@@ -1093,7 +1216,7 @@ function renderInspector() {
   document.getElementById("gauge-pct").style.color = hColor;
 
   const sevPill = document.getElementById("kpi-sev-pill");
-  sevPill.textContent = R.pb.sev; sevPill.style.color = hColor;
+  sevPill.textContent = isGood ? "GOOD · Nominal" : `BAD · ${R.pb.sev}`; sevPill.style.color = hColor;
   document.getElementById("kpi-asset-short").textContent = R.meta.short || R.meta.name;
   document.getElementById("kpi-diag").textContent = R.pb.title;
   document.getElementById("kpi-mc-unc").textContent = `MC-Unc: ${(R.mcUnc ?? 0.03).toFixed(2)}`;
@@ -1102,8 +1225,8 @@ function renderInspector() {
   document.getElementById("kpi-z").style.color = R.daeRes.isAnom ? "var(--error)" : "var(--success)";
   document.getElementById("kpi-mse").textContent = `Limit +${state.sigma.toFixed(1)}σ (MSE ${R.daeRes.topK.toFixed(4)})`;
   document.getElementById("kpi-risk").textContent = `${R.risk.toFixed(2)}/10`;
-  document.getElementById("kpi-risk").style.color = R.risk >= 8.5 ? "var(--error)" : R.risk >= 6.5 ? "var(--warning)" : "var(--success)";
-  document.getElementById("kpi-tier").textContent = R.pb.tier;
+  document.getElementById("kpi-risk").style.color = riskColor;
+  document.getElementById("kpi-tier").textContent = `${riskLevel} · ${R.pb.tier}`;
   document.getElementById("kpi-saved").textContent = R.savedInr > 0 ? `Saved ≈ ₹${R.savedInr.toLocaleString("en-IN")}` : "Nominal — ₹0 risk";
 
   document.getElementById("hdr-latency").textContent = `${R.infMs} ms`;
@@ -1370,10 +1493,36 @@ document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click",
 
 function renderAssetPills() {
   const all = [...Object.values(ASSETS), ...Object.values(customTwins)];
-  document.getElementById("asset-pills").innerHTML = all.map((a) => `<button class="pill-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] transition" data-aid="${a.id}" aria-pressed="${a.id === state.assetId}">${a.short}</button>`).join("");
   const cur = ASSETS[state.assetId] || customTwins[state.assetId] || ASSETS.borewell_pump;
+  // Equipment Twins (Presets tab) pills
+  document.getElementById("asset-pills").innerHTML = all.map((a) => `<button class="pill-btn text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] transition" data-aid="${a.id}" aria-pressed="${a.id === state.assetId}">${a.short}</button>`).join("");
   document.getElementById("preset-story").textContent = cur.story || `Custom calibrated twin (${cur.domain})`;
   document.querySelectorAll(".pill-btn").forEach((b) => b.addEventListener("click", () => { state.assetId = b.dataset.aid; state.pinnedCell = null; renderAssetPills(); if (ASSETS[state.assetId]) runPreset(true); }));
+
+  // Upload Audio & Check tab: Category dropdown + quick category chips
+  const sel = document.getElementById("upload-category");
+  if (sel) {
+    sel.innerHTML = all.map((a) => `<option value="${a.id}">${a.name} (${a.domain})</option>`).join("");
+    sel.value = cur.id;
+  }
+  const catPills = document.getElementById("upload-cat-pills");
+  if (catPills) {
+    catPills.innerHTML = all.map((a) => `<button type="button" class="cat-chip seg-btn text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] transition" data-cat="${a.id}" aria-pressed="${a.id === cur.id}">${a.short}</button>`).join("");
+    catPills.querySelectorAll(".cat-chip").forEach((btn) => btn.addEventListener("click", () => selectUploadCategory(btn.dataset.cat)));
+  }
+  const domEl = document.getElementById("upload-cat-domain");
+  if (domEl) domEl.textContent = cur.domain || "Equipment";
+  const descEl = document.getElementById("upload-cat-desc");
+  if (descEl) descEl.textContent = cur.story || `Custom calibrated category (${cur.name}). Upload any test clip to score GOOD/BAD and 0–10 risk.`;
+}
+
+async function selectUploadCategory(catId) {
+  state.assetId = catId;
+  state.pinnedCell = null;
+  renderAssetPills();
+  if (state.uploadedWave) {
+    await analyzeUploadedWave();
+  }
 }
 
 async function runPreset(isFault) {
@@ -1404,13 +1553,40 @@ document.querySelectorAll(".sens-btn").forEach((b) => b.addEventListener("click"
     try { await fetch(`/api/machines/${encodeURIComponent(state.assetId)}/threshold`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sigma: state.sigma }) }); } catch {}
   }
   toast(`Threshold set to ${state.sigma.toFixed(1)}σ`, "info");
-  if (ASSETS[state.assetId]) runPreset(state.lastIsFault);
+  if (state.src === "upload" && state.uploadedWave) { await analyzeUploadedWave(); }
+  else if (ASSETS[state.assetId]) runPreset(state.lastIsFault);
 }));
 
 document.getElementById("btn-play-h").addEventListener("click", () => playAssetAudio(false));
 document.getElementById("btn-play-f").addEventListener("click", () => playAssetAudio(true));
 document.getElementById("btn-run-h").addEventListener("click", () => runPreset(false));
 document.getElementById("btn-run-f").addEventListener("click", () => runPreset(true));
+
+document.getElementById("upload-category").addEventListener("change", (e) => selectUploadCategory(e.target.value));
+document.getElementById("btn-cat-good").addEventListener("click", async () => {
+  if (!ASSETS[state.assetId]) { toast("Select a built-in category or upload a test clip for your custom category.", "info"); return; }
+  await runPreset(false);
+  playAssetAudio(false);
+  toast(`Tested GOOD sample (${ASSETS[state.assetId].short})`, "success");
+});
+document.getElementById("btn-cat-bad").addEventListener("click", async () => {
+  if (!ASSETS[state.assetId]) { toast("Select a built-in category or upload a test clip for your custom category.", "info"); return; }
+  await runPreset(true);
+  playAssetAudio(true);
+  toast(`Tested BAD sample (${ASSETS[state.assetId].short})`, "error");
+});
+document.getElementById("btn-dl-sample").addEventListener("click", () => {
+  const meta = ASSETS[state.assetId];
+  if (!meta) { toast("Select a built-in category to download its sample WAV.", "info"); return; }
+  if (state.backendOnline && meta.faultWav) {
+    const a = document.createElement("a"); a.href = `/api/audio/${meta.faultWav}`; a.download = meta.faultWav; a.click();
+    toast(`Downloaded ${meta.faultWav}`, "info");
+    return;
+  }
+  const blob = encodeWavBlob(synthWave(state.assetId, true), SR);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${state.assetId}_sample_fault.wav`; a.click();
+  toast(`Downloaded ${state.assetId}_sample_fault.wav`, "info");
+});
 
 document.querySelectorAll("[data-src]").forEach((b) => b.addEventListener("click", () => {
   state.src = b.dataset.src;
@@ -1453,7 +1629,7 @@ async function handleHealthyFile(file) {
   const st = document.getElementById("st-file-h"); st.textContent = "Calibrating Mod 5 Denoising Autoencoder…";
   const name = document.getElementById("inp-name").value || file.name;
   const cost = parseInt(document.getElementById("inp-cost").value, 10) || 95000;
-  const twinMeta = { id: "custom_upload", short: `★ ${name.slice(0, 18)}`, name, domain: "Custom Calibrated Asset", costInr: cost, downtimeInr: 15000 };
+  const twinMeta = { id: "custom_upload", short: `★ ${name.slice(0, 18)}`, name, domain: "Custom Category", costInr: cost, downtimeInr: 15000 };
   try {
     const w = await decodeFile8k(file);
     customTwins.custom_upload = twinMeta;
@@ -1466,14 +1642,14 @@ async function handleHealthyFile(file) {
       const r = await fetch("/api/calibrate-wav", { method: "POST", body: fd });
       if (r.ok) {
         const d = await r.json();
-        st.textContent = `✓ Persisted Twin to SQLite on "${file.name}" in ${d.calibration_ms}ms!`;
-        toast(`Calibrated & saved "${name}"`, "success");
+        st.textContent = `✓ Saved category "${name}" to SQLite in ${d.calibration_ms}ms!`;
+        toast(`Added & calibrated category "${name}"`, "success");
         return;
       }
     }
     const ms = calibrateLocal(w, twinMeta, SR);
     analyzeLocal(w, SR, "upload_healthy", true);
-    st.textContent = `✓ Calibrated on "${file.name}" (${(w.length/SR).toFixed(2)}s) in ${ms}ms!`;
+    st.textContent = `✓ Calibrated category "${name}" (${(w.length/SR).toFixed(2)}s) in ${ms}ms!`;
     toast(`Calibrated "${name}" in ${ms}ms`, "success");
   } catch (err) { st.textContent = `Error: ${err.message}`; toast(err.message, "error"); }
 }
@@ -1491,32 +1667,68 @@ async function handleAdaptFile(file) {
         return;
       }
     }
+    if (ASSETS[state.assetId] && currentTwin.meta?.id !== state.assetId) {
+      calibrateLocal(synthWave(state.assetId, false), ASSETS[state.assetId], SR);
+    }
     const s = stft32(w, SR);
     currentTwin.dae.fit(s.spec, s.T, state.sigma, 18, 0.05);
     st.textContent = `✓ Adapted local twin baseline on "${file.name}"`;
     toast("Baseline adapted locally", "success");
   } catch (err) { st.textContent = `Error: ${err.message}`; toast(err.message, "error"); }
 }
-async function handleTestFile(file) {
-  const st = document.getElementById("st-file-t"); st.textContent = "Inspecting audio…";
+async function analyzeUploadedWave() {
+  if (!state.uploadedWave) return;
+  const st = document.getElementById("st-file-t");
+  const catId = document.getElementById("upload-category")?.value || state.assetId;
+  state.assetId = catId;
+  const meta = ASSETS[catId] || customTwins[catId] || { id: catId, short: catId, name: catId, domain: "Equipment" };
+  st.textContent = `Analyzing "${state.uploadedFileName}" as ${meta.short}…`;
   try {
-    const w = await decodeFile8k(file);
+    const w = state.uploadedWave;
     if (state.backendOnline) {
-      const fd = new FormData(); fd.append("file", encodeWavBlob(w, SR), "test.wav"); fd.append("machine_id", state.assetId);
-      const r = await fetch("/api/inspect-wav", { method: "POST", body: fd });
+      const fd = new FormData();
+      fd.append("file", encodeWavBlob(w, SR), "uploaded.wav");
+      fd.append("category", catId);
+      const r = await fetch("/api/analyze-audio", { method: "POST", body: fd });
       if (r.ok) {
         const d = await r.json();
-        hydrateFromBackend(d); syncBackendHistory();
-        st.textContent = `✓ Inspected "${file.name}" on Python backend (${d.inference_ms}ms).`;
-        toast(`Verdict: ${d.severity}`, d.is_anomalous ? "error" : "success");
+        hydrateFromBackend(d, meta); syncBackendHistory();
+        st.textContent = `${d.status === "GOOD" ? "✓ GOOD" : "✕ BAD"} · Risk ${d.risk_score.toFixed(1)}/10 (${d.risk_level}) · "${state.uploadedFileName}" (${d.inference_ms}ms)`;
+        toast(`${d.status} — Risk ${d.risk_score.toFixed(1)}/10 (${d.risk_level})`, d.is_anomalous ? "error" : "success");
         return;
       }
     }
-    const res = analyzeLocal(w, SR, "upload_test", true);
-    st.textContent = `✓ Inspected "${file.name}" (${(w.length/SR).toFixed(2)}s).`;
-    toast(`Verdict: ${res.pb.sev}`, res.daeRes.isAnom ? "error" : "success");
+    // Offline / GitHub Pages fallback: ensure local twin matches selected category
+    if (ASSETS[catId] && currentTwin.meta?.id !== catId) {
+      calibrateLocal(synthWave(catId, false), ASSETS[catId], SR);
+    } else if (!currentTwin.dae) {
+      calibrateLocal(synthWave("borewell_pump", false), ASSETS.borewell_pump, SR);
+    }
+    const res = analyzeLocal(w, SR, "audio_upload", true);
+    st.textContent = `${res.isGood ? "✓ GOOD" : "✕ BAD"} · Risk ${res.risk.toFixed(1)}/10 (${res.riskLevel}) · "${state.uploadedFileName}" (${(w.length/SR).toFixed(2)}s)`;
+    toast(`${res.statusLabel} — Risk ${res.risk.toFixed(1)}/10 (${res.riskLevel})`, res.isGood ? "success" : "error");
   } catch (err) { st.textContent = `Error: ${err.message}`; toast(err.message, "error"); }
 }
+async function handleTestFile(file) {
+  const st = document.getElementById("st-file-t"); st.textContent = `Decoding "${file.name}"…`;
+  try {
+    const w = await decodeFile8k(file);
+    state.uploadedWave = w;
+    state.uploadedFileName = file.name;
+    if (state.uploadedUrl) URL.revokeObjectURL(state.uploadedUrl);
+    state.uploadedUrl = URL.createObjectURL(file);
+    const player = document.getElementById("uploaded-audio-player");
+    player.src = state.uploadedUrl;
+    player.classList.remove("hidden");
+    const badge = document.getElementById("upload-file-badge");
+    badge.textContent = `${file.name} · ${(w.length / SR).toFixed(2)}s`;
+    badge.classList.remove("hidden");
+    document.getElementById("btn-analyze-upload").disabled = false;
+    await analyzeUploadedWave();
+  } catch (err) { st.textContent = `Could not decode audio: ${err.message}`; toast(err.message, "error"); }
+}
+document.getElementById("btn-analyze-upload").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); analyzeUploadedWave(); });
+document.getElementById("uploaded-audio-player").addEventListener("click", (e) => { e.stopPropagation(); });
 document.getElementById("file-h").addEventListener("change", (e) => e.target.files[0] && handleHealthyFile(e.target.files[0]));
 document.getElementById("file-adapt").addEventListener("change", (e) => e.target.files[0] && handleAdaptFile(e.target.files[0]));
 document.getElementById("file-t").addEventListener("change", (e) => e.target.files[0] && handleTestFile(e.target.files[0]));
